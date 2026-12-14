@@ -661,7 +661,7 @@ async function gradebookSem(classId, subjectId) {
     const any = n || ex !== null || re !== null;
     return { val: any ? r1(pa + (re !== null ? re : ex !== null ? ex : 0)) : null, complete: n === p.st.pa.length && ex !== null };
   };
-  const isLow = (v, max) => v !== '' && !isNaN(v) && +v < +max / 2;
+  const isLow = (v, max) => v !== '' && !isNaN(v) && +v < passOf(max);   // เกณฑ์ = ครึ่งหนึ่งปัดขึ้น (5→3, 10→5, 20→10, 30→15)
   // ประวัติที่จะบันทึก: ถ้ามีคะแนนแก้ → "รอบก่อน ๆ,คะแนนเดิม" ถ้าไม่มี → เฉพาะรอบก่อน ๆ (ถ้ามี)
   const newHist = i => { const f = fx(i).value.trim(), o = i.value.trim(), ho = i.dataset.ho || '';
     return f !== '' && o !== '' ? (ho ? ho + ',' + o : o) : ho; };
