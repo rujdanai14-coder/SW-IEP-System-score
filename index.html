@@ -266,6 +266,43 @@ input.sc:disabled{background:var(--soft);color:var(--muted)}
 .rc{max-width:760px;margin:0 auto 20px}
 .rc-h{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:14px}
 .sign{display:flex;justify-content:space-around;margin-top:48px;text-align:center;gap:20px;flex-wrap:wrap}
+/* สมุดบันทึกคะแนน (แบบ SISA) */
+.sgw{max-height:calc(100vh - 230px)}
+table.sg{width:auto;min-width:100%;font-size:14px}
+.sg thead th{background:#3b2a6b;color:#fff;border-bottom:1px solid #5b4a8b;border-right:1px solid #5b4a8b;padding:6px 8px}
+.sg thead th small{color:#d9d2f0}
+.sg thead tr:nth-child(2) th{top:var(--sg-h1,44px)}
+.sg th.grp{font-weight:600}.sg th.grp.tot{background:#2a1f4f;min-width:70px}
+.sg th.sub{vertical-align:top;min-width:62px}.sg th.sub b{display:block;font-size:13px}
+.sg th.stk{background:#3b2a6b;z-index:4}
+.sg .sg-no{left:0;width:44px;min-width:44px}.sg .sg-id{left:44px;width:70px;min-width:70px}.sg .sg-nm{left:114px;min-width:200px;border-right:2px solid var(--line)}
+.sg tbody td.stk,.sg tfoot td.stk{z-index:1;background:#fff}
+.sg td{padding:3px 4px;border-right:1px solid #f0f1f3}
+.sg tbody tr:nth-child(odd) td{background:#fffdf3}.sg tbody tr:nth-child(odd) td.stk{background:#fffdf3}
+.sg tbody tr.hl td{background:#fff3c4!important}
+.sg .trash{border:0;background:none;color:#d9d2f0;cursor:pointer;padding:2px;display:block;margin:0 auto 2px;border-radius:6px}
+.sg .trash:hover{color:#fff;background:rgba(255,255,255,.15)}
+.sg .fa{width:48px;height:26px;margin-top:4px;border:1px solid #cfc6ee;border-radius:6px;text-align:center;font-size:13px;background:#fff;color:var(--ink)}
+.sc-w{display:flex;align-items:center;justify-content:center;gap:2px}
+.sc2{width:44px;height:30px;border:1px solid transparent;border-radius:6px;background:transparent;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
+.sc2:hover{border-color:var(--line);background:#fff}.sc2:focus{border-color:var(--brand);background:#fff;outline:none;box-shadow:0 0 0 3px #fed7c3}
+.sc2.low{color:var(--bad);font-weight:600}.sc2.err{background:var(--bad-t);border-color:var(--bad);color:var(--bad)}.sc2.chg{background:#fff7ed}
+.sc2:disabled{color:var(--ink);opacity:1}
+.ib{width:16px;height:16px;border:0;border-radius:50%;background:none;color:#c0c5cf;font:italic 600 11px/16px Georgia,serif;cursor:pointer;padding:0}
+.ib:hover{background:var(--soft);color:var(--ink)}.ib.has{background:var(--brand);color:#fff}
+.sg td.ttot{font-weight:600;min-width:64px;background:#f6f4fb}
+.sg tfoot td{color:var(--muted);font-weight:600;font-size:13px}
+.sg-tip{position:absolute;z-index:40;background:#fffbe6;border:1px solid #f5d77a;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.12);pointer-events:none;max-width:280px}
+/* หน้าไฟล์ → เว็บส่งงานครู */
+.sub-card{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between;padding:28px}
+.sub-th{font-size:26px;font-weight:700}.sub-en{font-size:18px;color:var(--muted)}
+.sub-btn{min-height:64px;padding:0 24px;font-size:18px;gap:12px}.sub-btn span{display:flex;flex-direction:column;line-height:1.25;text-align:left}.sub-btn small{font-size:13px;font-weight:500;opacity:.9}
+/* หัวข้อสอบ */
+.tile-ok{border-color:#9fe0bd;background:#f3fbf6}.tile-ok .small{color:var(--ok)}
+.tp-sheet{display:none}
+@media print{.tp-sheet{display:block;font-size:16px}.tp-hd{text-align:center;margin-bottom:16px}.tp-hd h2{margin:12px 0 4px;font-size:22px}
+  .tp-meta{width:100%;border-collapse:collapse;margin-bottom:14px}.tp-meta td{border:1px solid #999;padding:6px 10px}.tp-list li{margin:6px 0}
+}
 @media print{.side,.top,.bnav,.noprint,.demo-banner,.savebar{display:none!important}.shell{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;border:0}.rc{page-break-after:always}body{background:#fff}}
 </style>
 
@@ -299,7 +336,7 @@ const I18N = {
     comments_hint:'ครูประจำชั้นเขียนได้เฉพาะห้องของตัวเอง', chars:'ตัวอักษร',
     upload:'อัปโหลด', title_ph:'ชื่อไฟล์ / หัวข้อ', choose_file:'เลือกไฟล์ก่อน', uploaded_by:'โดย',
     total:'รวม', girls:'หญิง', boys:'ชาย', inactive:'พักการเรียน', homeroom:'ครูประจำชั้น', name:'ชื่อ', nickname:'ชื่อเล่น',
-    pick_item:'หัวข้อคะแนน', g_apps:'เว็บอื่นของโรงเรียน', submit_site:'เว็บส่งงานครู', clear_col_q:'ลบคะแนนหัวข้อนี้ทั้งห้อง?', clear_col_msg:'คะแนนและความเห็นของหัวข้อนี้จะถูกล้าง (ยังไม่บันทึกจนกว่าจะกดบันทึก)', clear:'ลบ', no_view_access:'ยังไม่มีห้องที่คุณสอนหรือเป็นครูประจำชั้น ติดต่อแอดมิน', top:'ขึ้นบนสุด', full_score:'คะแนนเต็ม', comment:'ความเห็น', pick_class:'เลือกห้อง', eval:'ผลการประเมิน', year:'ปีการศึกษา', no:'เลขที่'
+    code:'รหัส', pa_of:'คะแนนเก็บ', avg:'เฉลี่ย', fill_all_hint:'ใส่ค่าแล้วกด Enter เพื่อเติมช่องที่ยังว่างทั้งคอลัมน์', filled:'เติมแล้ว', sem_hint:'ชี้หรือคลิกช่องเพื่อดูชื่อนักเรียนและหัวข้อ · Enter/↓ ไปคนถัดไป · ←/→ เลื่อนหัวข้อ · ปุ่ม i = ความเห็นรายช่อง · ช่องใต้หัวคอลัมน์ = เติมคะแนนทั้งคอลัมน์ (กด Enter)', topics_title:'หัวข้อสอบ', level:'ระดับชั้น', pick_level:'เลือกระดับชั้น แล้วเลือกวิชาเพื่อพิมพ์หัวข้อสอบ', pick_subject:'เลือกวิชา', sent:'ส่งแล้ว', not_sent:'ยังไม่ส่ง', unsaved_1:'ยังไม่บันทึก', pick_item:'หัวข้อคะแนน', g_apps:'เว็บอื่นของโรงเรียน', submit_site:'เว็บส่งงานครู', clear_col_q:'ลบคะแนนหัวข้อนี้ทั้งห้อง?', clear_col_msg:'คะแนนและความเห็นของหัวข้อนี้จะถูกล้าง (ยังไม่บันทึกจนกว่าจะกดบันทึก)', clear:'ลบ', no_view_access:'ยังไม่มีห้องที่คุณสอนหรือเป็นครูประจำชั้น ติดต่อแอดมิน', top:'ขึ้นบนสุด', full_score:'คะแนนเต็ม', comment:'ความเห็น', pick_class:'เลือกห้อง', eval:'ผลการประเมิน', year:'ปีการศึกษา', no:'เลขที่'
   },
   en: {
     login_hero:'Score Management', login_hero_sub:'Enter scores, track completion and print report cards in one place.',
@@ -322,7 +359,7 @@ const I18N = {
     comments_hint:'Homeroom teachers can edit their own class only', chars:'characters',
     upload:'Upload', title_ph:'File title', choose_file:'Choose a file first', uploaded_by:'by',
     total:'Total', girls:'Girls', boys:'Boys', inactive:'Inactive', homeroom:'Homeroom', name:'Name', nickname:'Nickname',
-    pick_item:'Score item', g_apps:'School apps', submit_site:'Work submission', clear_col_q:'Clear this item for the whole class?', clear_col_msg:'Scores and comments for this item will be cleared (not saved until you press Save)', clear:'Clear', no_view_access:'You have no classes assigned (teaching or homeroom). Please contact the admin.', top:'Back to top', full_score:'Full score', comment:'Comment', pick_class:'Choose a class', eval:'Evaluation Results', year:'Academic Year', no:'No.'
+    code:'ID', pa_of:'Coursework', avg:'Average', fill_all_hint:'Type a value and press Enter to fill empty cells in this column', filled:'Filled', sem_hint:'Point at or click a cell to see the student and item · Enter/↓ next student · ←/→ next item · i = cell comment · box under each header = fill the column (press Enter)', topics_title:'Exam Topics', level:'Level', pick_level:'Choose a level, then a subject to type its exam topics', pick_subject:'Choose a subject', sent:'Sent', not_sent:'Not sent', unsaved_1:'Not saved', pick_item:'Score item', g_apps:'School apps', submit_site:'Work submission', clear_col_q:'Clear this item for the whole class?', clear_col_msg:'Scores and comments for this item will be cleared (not saved until you press Save)', clear:'Clear', no_view_access:'You have no classes assigned (teaching or homeroom). Please contact the admin.', top:'Back to top', full_score:'Full score', comment:'Comment', pick_class:'Choose a class', eval:'Evaluation Results', year:'Academic Year', no:'No.'
   }
 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -346,7 +383,7 @@ const P = {
   more:'<path d="M3 6h18M3 12h18M3 18h18"/>',
   apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
-  submit:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', check:'<path d="M5 12l5 5 9-10"/>', dot:'<circle cx="12" cy="12" r="4"/>',
+  submit:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', check:'<path d="M5 12l5 5 9-10"/>', trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', dot:'<circle cx="12" cy="12" r="4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', back:'<path d="M15 5l-7 7 7 7"/>', upload:'<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>'
 };
 const ico = (k, s = 20) => `<svg class="ico" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${P[k] || ''}</svg>`;
@@ -552,7 +589,174 @@ async function input(classId, subjectId) {
       }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
 
+// ================= กรอกคะแนนแบบสมุดบันทึกคะแนน (คอม/iPad) — ทีละช่วงคะแนน =================
+async function gradebookSem(classId, subjectId) {
+  const cur = META.terms.find(x => x.term_id === TERM) || META.terms[0];
+  const terms = [cur];
+  const books = await Promise.all(terms.map(x => api('gradebook', { term_id: x.term_id, class_id: classId, subject_id: subjectId })));
+  // คอลัมน์ทั้งหมด: แต่ละช่วง = หัวข้อ PA + สอบ + สอบซ่อม แล้วตามด้วยรวมช่วง
+  const parts = terms.map((x, i) => {
+    const g = books[i], st = g.structure;
+    const cols = [...st.pa.map(p => ({ key: p.key, code: p.code || p.name, name: p.name || p.code, max: +p.max, kind: 'pa' })),
+      { key: 'exam', code: t('exam'), name: t('exam'), max: +st.examMax, kind: 'exam' },
+      { key: 'reex', code: t('reex'), name: t('reex'), max: +st.examMax, kind: 'reex' }];
+    const byId = {}; g.rows.forEach(r => { r.notes = r.notes || {}; byId[r.student_id] = r; });
+    return { term: x.term_id, st, cols, can: g.canEdit, byId, rows: g.rows };
+  });
+  const students = (books[0] || { rows: [] }).rows;
+  const anyCan = parts.some(p => p.can);
+  const cell = (p, c, r) => {
+    const v = (p.byId[r.student_id] || {})[c.key] ?? '', nt = ((p.byId[r.student_id] || {}).notes || {})[c.key] || '';
+    return `<td class="sc-td ${c.kind}"><div class="sc-w"><input class="sc2" inputmode="decimal" data-t="${esc(p.term)}" data-k="${c.key}" data-max="${c.max}" value="${esc(v)}" data-o="${esc(v)}" ${p.can ? '' : 'disabled'} aria-label="${esc(r.name)} ${esc(c.name)}">`
+      + `<button type="button" class="ib ${nt ? 'has' : ''}" data-note data-t="${esc(p.term)}" data-k="${c.key}" data-n="${esc(nt)}" data-o="${esc(nt)}" title="${t('comment')}" tabindex="-1">i</button></div></td>`;
+  };
+  M().innerHTML = `
+    <div class="gb-head">${backLink('#input')}<h2>${esc(classId)} · ${esc(subjName(subjectId))}</h2>
+      ${parts.map(p => `<span class="chip ${p.can ? 'ok' : 'warn'}">${esc(p.term)} ${p.can ? t('editable') : t('read_only')}</span>`).join('')}
+      <span class="chip" id="gsProg"></span></div>
+    <p class="small muted noprint" style="margin:0 0 10px">${t('sem_hint')}</p>
+    <div class="tw sgw"><table class="t sg" id="sg"><thead>
+      <tr><th rowspan="2" class="stk sg-no">${t('no')}</th><th rowspan="2" class="stk sg-id">${t('code')}</th><th rowspan="2" class="l stk sg-nm">${t('name')}</th>
+        ${parts.map(p => `<th colspan="${p.st.pa.length || 1}" class="grp">${t('pa_of')} ${esc(p.term)} <small>(${p.st.paMax})</small></th>
+          <th class="grp ex">${t('exam')} ${esc(p.term)} <small>(${p.st.examMax})</small></th><th class="grp rx">${t('reex')} <small>(${p.st.examMax})</small></th>
+          <th rowspan="2" class="grp tot">${t('final')} ${esc(p.term)}<small>(${p.st.totalMax})</small></th>`).join('')}
+</tr>
+      <tr>${parts.map(p => (p.st.pa.length ? '' : `<th class="sub muted">–</th>`) + p.cols.map(c => `<th class="sub ${c.kind}" title="${esc(c.name)} (${c.max})">
+          ${p.can ? `<button type="button" class="trash" data-clear data-t="${esc(p.term)}" data-k="${c.key}" title="${t('clear_col_q')}">${ico('trash', 14)}</button>` : ''}
+          <b>${esc(c.kind === 'pa' ? c.code : '')}</b><small>(${c.max})</small>
+          ${p.can ? `<input class="fa" data-fa data-t="${esc(p.term)}" data-k="${c.key}" value="${c.max}" inputmode="decimal" title="${t('fill_all_hint')}" aria-label="${t('fill_all_hint')} ${esc(c.name)}">` : ''}</th>`).join('')).join('')}</tr>
+    </thead><tbody>
+      ${students.map(r => `<tr data-id="${esc(r.student_id)}"><td class="stk sg-no">${esc(r.number)}</td><td class="stk sg-id">${esc(r.student_id)}</td>
+        <td class="l stk sg-nm"><b>${esc(r.name)}</b>${r.nickname ? ` <span class="muted small">${esc(r.nickname)}</span>` : ''}</td>
+        ${parts.map(p => (p.st.pa.length ? '' : '<td></td>') + p.cols.map(c => cell(p, c, r)).join('') + `<td class="ttot" data-tt="${esc(p.term)}"></td>`).join('')}
+</tr>`).join('') || `<tr><td colspan="99" class="empty">${t('none')}</td></tr>`}
+    </tbody><tfoot><tr><td class="stk sg-no"></td><td class="stk sg-id"></td><td class="l stk sg-nm">${t('avg')}</td>
+      ${parts.map(p => (p.st.pa.length ? '' : '<td></td>') + p.cols.map(c => `<td data-avg="${esc(p.term)}|${c.key}"></td>`).join('') + `<td data-avg="${esc(p.term)}|tot"></td>`).join('')}
+</tr></tfoot></table></div>
+    <div id="sgTip" class="sg-tip" hidden></div>
+    <div class="savebar noprint"><span class="grow" id="gsState">${anyCan ? t('all_saved') : t('read_only')}</span>${anyCan ? `<button class="btn pri" id="gsSave" disabled>${t('save')}</button>` : ''}</div>`;
+
+  const tbl = $('sg'), rowsEl = [...tbl.querySelectorAll('tbody tr[data-id]')];
+  tbl.style.setProperty('--sg-h1', tbl.tHead.rows[0].cells[3]?.getBoundingClientRect().height + 'px');
+  const inp = (tr, term, k) => tr.querySelector(`.sc2[data-t="${term}"][data-k="${k}"]`);
+  const noteBtn = (tr, term, k) => tr.querySelector(`.ib[data-t="${term}"][data-k="${k}"]`);
+  const num = v => v === '' || isNaN(v) ? null : +v;
+  const r1 = x => Math.round(x * 10) / 10;
+  const termTotal = (tr, p) => {
+    let pa = 0, n = 0; p.st.pa.forEach(it => { const v = num(inp(tr, p.term, it.key).value.trim()); if (v !== null) { pa += v; n++; } });
+    const ex = num(inp(tr, p.term, 'exam').value.trim()), re = num(inp(tr, p.term, 'reex').value.trim());
+    const any = n || ex !== null || re !== null;
+    return { val: any ? r1(pa + (re !== null ? re : ex !== null ? ex : 0)) : null, complete: n === p.st.pa.length && ex !== null };
+  };
+  const markErr = i => { const v = i.value.trim(); const bad = v !== '' && (isNaN(v) || +v < 0 || +v > +i.dataset.max);
+    i.classList.toggle('err', bad); i.classList.toggle('low', !bad && v !== '' && +v < +i.dataset.max / 2); i.classList.toggle('chg', v !== i.dataset.o); };
+  const dirtyOf = (tr, p) => p.cols.some(c => inp(tr, p.term, c.key).value.trim() !== inp(tr, p.term, c.key).dataset.o || noteBtn(tr, p.term, c.key).dataset.n !== noteBtn(tr, p.term, c.key).dataset.o);
+  const refresh = () => {
+    let done = 0;
+    rowsEl.forEach(tr => {
+      let allDone = true;
+      parts.forEach(p => { const x = termTotal(tr, p), el = tr.querySelector(`[data-tt="${p.term}"]`);
+        el.innerHTML = x.val === null ? '' : `<b class="${p.st.totalMax && x.val / p.st.totalMax < .5 ? 'fail' : ''}">${x.val}</b>`;
+        el.dataset.v = x.val ?? ''; if (!x.complete) allDone = false; });
+      if (allDone) done++;
+    });
+    parts.forEach(p => {
+      p.cols.forEach(c => { const vs = rowsEl.map(tr => num(inp(tr, p.term, c.key).value.trim())).filter(v => v !== null);
+        tbl.querySelector(`[data-avg="${p.term}|${c.key}"]`).textContent = vs.length ? r1(vs.reduce((a, b) => a + b, 0) / vs.length) : ''; });
+      const ts = rowsEl.map(tr => num(tr.querySelector(`[data-tt="${p.term}"]`).dataset.v)).filter(v => v !== null);
+      tbl.querySelector(`[data-avg="${p.term}|tot"]`).textContent = ts.length ? r1(ts.reduce((a, b) => a + b, 0) / ts.length) : '';
+    });
+    $('gsProg').textContent = `${done}/${rowsEl.length} ${t('complete')}`; $('gsProg').className = 'chip ' + tone(rowsEl.length ? done / rowsEl.length * 100 : 0);
+    if (!anyCan) return;
+    const dirty = rowsEl.filter(tr => parts.some(p => dirtyOf(tr, p))).length, bad = tbl.querySelector('.sc2.err');
+    $('gsState').textContent = bad ? t('over_max') : dirty ? `${dirty} ${t('unsaved')}` : t('all_saved');
+    $('gsSave').disabled = !dirty || !!bad;
+  };
+  tbl.querySelectorAll('.sc2').forEach(markErr); refresh();
+
+  // ---- ป้ายบอกชื่อนักเรียน + หัวข้อ เมื่อชี้/พิมพ์ในช่อง ----
+  const tip = $('sgTip');
+  const showTip = i => {
+    if (!i || !i.classList.contains('sc2')) { tip.hidden = true; return; }
+    const tr = i.closest('tr'), p = parts.find(x => x.term === i.dataset.t), c = p.cols.find(x => x.key === i.dataset.k);
+    tip.innerHTML = `<b>${esc(tr.querySelector('.sg-nm b').textContent)}</b><br>${esc(p.term)} · ${esc(c.kind === 'pa' ? c.code + ' ' + c.name : c.name)} (${c.max})`;
+    const b = i.getBoundingClientRect(); tip.style.left = `${b.left + window.scrollX}px`; tip.style.top = `${b.bottom + window.scrollY + 6}px`; tip.hidden = false;
+    tbl.querySelectorAll('tr.hl').forEach(x => x.classList.remove('hl')); tr.classList.add('hl');
+  };
+  tbl.addEventListener('focusin', e => { if (e.target.classList.contains('sc2')) { e.target.select(); showTip(e.target); } });
+  tbl.addEventListener('focusout', () => setTimeout(() => { if (!tbl.contains(document.activeElement)) { tip.hidden = true; tbl.querySelectorAll('tr.hl').forEach(x => x.classList.remove('hl')); } }, 0));
+  tbl.addEventListener('mouseover', e => { if (e.target.classList.contains('sc2') && document.activeElement !== e.target) { tip.hidden || document.activeElement?.classList.contains('sc2') || showTip(e.target); } });
+  document.querySelector('.sgw').addEventListener('scroll', () => { tip.hidden = true; });
+  tbl.addEventListener('input', e => { if (e.target.classList.contains('sc2')) { markErr(e.target); refresh(); } });
+  tbl.addEventListener('keydown', e => {
+    const i = e.target;
+    if (i.dataset.fa !== undefined && e.key === 'Enter') { e.preventDefault(); fillCol(i.dataset.t, i.dataset.k, i.value.trim()); return; }
+    if (!i.classList.contains('sc2')) return;
+    const dir = (e.key === 'Enter' || e.key === 'ArrowDown') ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (dir) {
+      e.preventDefault(); let tr = i.closest('tr');
+      do { tr = dir > 0 ? tr.nextElementSibling : tr.previousElementSibling; } while (tr && !tr.dataset.id);
+      const n = tr && inp(tr, i.dataset.t, i.dataset.k); if (n) n.focus();
+      return;
+    }
+    if ((e.key === 'ArrowRight' && i.selectionStart === i.value.length) || (e.key === 'ArrowLeft' && i.selectionStart === 0)) {
+      const all = [...i.closest('tr').querySelectorAll('.sc2:not(:disabled)')], k = all.indexOf(i) + (e.key === 'ArrowRight' ? 1 : -1);
+      if (all[k]) { e.preventDefault(); all[k].focus(); }
+    }
+  });
+  const fillCol = (term, k, v) => {
+    const max = +parts.find(p => p.term === term).cols.find(c => c.key === k).max;
+    if (v === '' || isNaN(v) || +v < 0 || +v > max) { toast(`${t('over_max')} (0–${max})`, 'bad'); return; }
+    let n = 0; rowsEl.forEach(tr => { const i = inp(tr, term, k); if (i.value.trim() === '') { i.value = v; markErr(i); n++; } });
+    refresh(); toast(`${t('filled')} ${n} ${t('students_n')}`);
+  };
+  tbl.addEventListener('click', e => {
+    const cb = e.target.closest('[data-clear]');
+    if (cb) {
+      const p = parts.find(x => x.term === cb.dataset.t), c = p.cols.find(x => x.key === cb.dataset.k);
+      const m = modal(`<h2>${t('clear_col_q')}</h2><p class="muted">${esc(p.term)} · ${esc(c.name)} · ${esc(classId)} — ${t('clear_col_msg')}</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" data-a="no">${t('stay')}</button><button class="btn pri" data-a="yes">${t('clear')}</button></div>`);
+      m.onclick = ev => { const a = ev.target.dataset.a; if (!a) return; m.hidden = true;
+        if (a === 'yes') { rowsEl.forEach(tr => { const i = inp(tr, p.term, c.key); i.value = ''; markErr(i); const nb = noteBtn(tr, p.term, c.key); nb.dataset.n = ''; nb.classList.remove('has'); }); refresh(); } };
+      return;
+    }
+    const nb = e.target.closest('[data-note]');
+    if (nb) {
+      const tr = nb.closest('tr'), p = parts.find(x => x.term === nb.dataset.t), c = p.cols.find(x => x.key === nb.dataset.k);
+      const m = modal(`<h2>${t('comment')}</h2><p class="muted small">${esc(tr.querySelector('.sg-nm b').textContent)} · ${esc(p.term)} · ${esc(c.name)}</p>
+        <textarea class="inp" id="ntTxt" rows="3" maxlength="300" ${p.can ? '' : 'disabled'}>${esc(nb.dataset.n)}</textarea>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" data-a="no">${p.can ? t('stay') : t('back')}</button>${p.can ? `<button class="btn pri" data-a="ok">OK</button>` : ''}</div>`);
+      setTimeout(() => $('ntTxt').focus(), 0);
+      m.onclick = ev => { const a = ev.target.dataset.a; if (!a) return;
+        if (a === 'ok') { nb.dataset.n = $('ntTxt').value.trim(); nb.classList.toggle('has', !!nb.dataset.n); refresh(); }
+        m.hidden = true; };
+    }
+  });
+  if (!anyCan) return;
+  const save = async () => {
+    if (tbl.querySelector('.sc2.err')) { toast(t('over_max'), 'bad'); return false; }
+    const b = $('gsSave'); b.disabled = true; b.textContent = t('loading');
+    let total = 0;
+    try {
+      for (const p of parts) {
+        if (!p.can) continue;
+        const ch = rowsEl.filter(tr => dirtyOf(tr, p)); if (!ch.length) continue;
+        const rows = ch.map(tr => { const o = { student_id: tr.dataset.id, notes: {} };
+          p.cols.forEach(c => { o[c.key] = inp(tr, p.term, c.key).value.trim(); const n = noteBtn(tr, p.term, c.key).dataset.n; if (n) o.notes[c.key] = n; }); return o; });
+        const r = await api('saveScores', { term_id: p.term, class_id: classId, subject_id: subjectId, rows });
+        total += r.saved || 0;
+        ch.forEach(tr => p.cols.forEach(c => { const i = inp(tr, p.term, c.key); i.dataset.o = i.value.trim(); markErr(i); const nb = noteBtn(tr, p.term, c.key); nb.dataset.o = nb.dataset.n; }));
+      }
+      toast(`${t('saved')} ${total}`); return true;
+    } catch (err) { toast(err.message, 'bad'); return false; }
+    finally { b.textContent = t('save'); refresh(); }
+  };
+  $('gsSave').onclick = save;
+  DIRTY = { count: () => rowsEl.filter(tr => parts.some(p => dirtyOf(tr, p))).length, save };
+}
+
 async function gradebook(classId, subjectId) {
+  if (window.innerWidth > 700) return gradebookSem(classId, subjectId);
   const term = TERM;
   const [g, grid] = await Promise.all([
     api('gradebook', { term_id: term, class_id: classId, subject_id: subjectId }),
@@ -768,29 +972,58 @@ async function greenbook(semester, classId, subjectId) {
 }
 
 // ================= หัวข้อสอบ =================
-async function topics(subjectId, level) {
-  if (subjectId && level) {
+async function topics(a, b) {
+  const lvOf = c => (META.classes.find(x => x.class_id === c) || {}).level;
+  const subjOfLevel = lv => { const ids = new Set(META.classSubjects.filter(r => String(lvOf(r.class_id)) === String(lv)).map(r => r.subject_id)); return META.subjects.filter(s => ids.has(s.subject_id)); };
+  // 3) หน้าพิมพ์หัวข้อสอบ: #topics/<subject>/<level>
+  if (a && b && a !== 'lv') {
+    const subjectId = a, level = b;
     const x = await api('getTopic', { term_id: TERM, subject_id: subjectId, level });
-    M().innerHTML = pageHead(`${backLink('#topics')} &nbsp;${esc(subjName(subjectId))} · ${esc(level)}`, `<span class="chip">${esc(TERM)}</span>`) +
-      `<div class="card"><textarea class="inp" id="tp" rows="10" placeholder="${t('topics_ph')}">${esc(x.topics)}</textarea>
+    const S = META.settings || {};
+    M().innerHTML = '<div class="noprint">' + pageHead(`${backLink('#topics/lv/' + encodeURIComponent(level))} &nbsp;${esc(level)} · ${esc(subjName(subjectId))}`, `<span class="chip">${esc(TERM)}</span><button class="btn noprint" id="tpPrint">${ico('reports', 18)} ${t('print')}</button>`) + '</div>' +
+      `<div class="card noprint"><label class="small muted" for="tp">${t('topics_ph')}</label><textarea class="inp" id="tp" rows="14" style="margin-top:6px">${esc(x.topics)}</textarea>
       <div class="toolbar" style="margin:14px 0 0"><span class="muted">${t('attach')}:</span>
         <span id="tpFile">${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener">${t('open_file')}</a>` : '–'}</span>
-        <input type="file" id="tpUp" class="small"><span style="flex:1"></span><button class="btn pri" id="tpSave">${t('save')}</button></div></div>`;
-    $('tpSave').onclick = async () => {
-      const b = $('tpSave'); b.disabled = true;
+        <input type="file" id="tpUp" class="small"><span style="flex:1"></span><span class="small muted" id="tpState"></span><button class="btn pri" id="tpSave">${t('save')}</button></div></div>
+      <div class="tp-sheet" id="tpSheet"></div>`;
+    const sheet = () => {
+      const lines = $('tp').value.split('\n').map(s => s.trim()).filter(Boolean);
+      $('tpSheet').innerHTML = `<div class="tp-hd"><b>${esc(S.school_name || '')}</b><div>${esc(S.program_name || '')}</div>
+        <h2>${t('topics_title')}</h2><div class="muted">${esc(termName(TERM))} · ${t('year')} ${esc(S.academic_year || '')}</div></div>
+        <table class="tp-meta"><tr><td>${t('level')}</td><td><b>${esc(level)}</b></td><td>${t('subject')}</td><td><b>${esc(subjName(subjectId))}</b></td></tr></table>
+        <ol class="tp-list">${lines.map(l => `<li>${esc(l.replace(/^\s*(\d+[.)]|[-•*])\s*/, ''))}</li>`).join('') || `<li class="muted">${t('none')}</li>`}</ol>`;
+    };
+    const orig = () => $('tp').dataset.o;
+    $('tp').dataset.o = x.topics || '';
+    const st = () => { const d = $('tp').value !== orig(); $('tpState').textContent = d ? t('unsaved_1') : t('all_saved'); };
+    sheet(); st(); $('tp').addEventListener('input', () => { sheet(); st(); });
+    $('tpPrint').onclick = () => { sheet(); print(); };
+    const save = async () => {
+      const bt = $('tpSave'); bt.disabled = true;
       try {
         const p = { term_id: TERM, subject_id: subjectId, level, topics: $('tp').value };
-        const f = $('tpUp').files[0]; if (f) p.file_url = (await uploadToDrive(f, 'ExamTopics', `${TERM}_${subjectId}_${level}_${f.name}`)).url;
-        await api('saveTopic', p); toast(t('saved'));
-      } catch (err) { toast(err.message, 'bad'); } finally { b.disabled = false; }
+        const f = $('tpUp').files[0]; if (f) { p.file_url = (await uploadToDrive(f, 'ExamTopics', `${TERM}_${subjectId}_${level}_${f.name}`)).url; $('tpFile').innerHTML = `<a href="${esc(p.file_url)}" target="_blank" rel="noopener">${t('open_file')}</a>`; $('tpUp').value = ''; }
+        await api('saveTopic', p); $('tp').dataset.o = p.topics; st(); toast(t('saved')); return true;
+      } catch (err) { toast(err.message, 'bad'); return false; } finally { bt.disabled = false; }
     };
+    $('tpSave').onclick = save;
+    DIRTY = { count: () => ($('tp') && $('tp').value !== orig()) ? 1 : 0, save };
     return;
   }
   const d = await api('topicsGrid', { term_id: TERM });
-  const all = d.subjects.flatMap(s => d.levels.map(l => s.cells[l])), n = all.filter(Boolean).length;
-  M().innerHTML = `<div class="toolbar"><span class="chip ${tone(all.length ? n / all.length * 100 : 0)}">${n}/${all.length}</span><span class="muted small">${t('topics_hint')}</span></div>
-    <div class="tw"><table class="t hm"><thead><tr><th class="l stk">${t('subject')}</th>${d.levels.map(l => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>
-    ${d.subjects.map(s => `<tr><td class="l stk"><b>${esc(s.name)}</b></td>${d.levels.map(l => `<td class="c"><a class="cell ${s.cells[l] ? 'c100' : ''}" style="${s.cells[l] ? '' : 'background:var(--soft);color:var(--muted)'}" href="#topics/${esc(s.subject_id)}/${esc(l)}">${s.cells[l] ? ico('check', 16) : esc(l)}</a></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const done = (s, l) => !!((d.subjects.find(x => x.subject_id === s) || { cells: {} }).cells[l]);
+  // 2) เลือกวิชาของระดับชั้น: #topics/lv/<level>
+  if (a === 'lv' && b) {
+    const level = b, subs = subjOfLevel(level), n = subs.filter(s => done(s.subject_id, level)).length;
+    M().innerHTML = pageHead(`${backLink('#topics')} &nbsp;${t('level')} ${esc(level)}`, `<span class="chip">${esc(TERM)}</span><span class="chip ${tone(subs.length ? n / subs.length * 100 : 0)}">${n}/${subs.length}</span>`) +
+      `<p class="muted small">${t('pick_subject')} · ${t('topics_hint')}</p><div class="tiles">${subs.map(s => { const ok = done(s.subject_id, level);
+        return `<a class="tile ${ok ? 'tile-ok' : ''}" href="#topics/${encodeURIComponent(s.subject_id)}/${encodeURIComponent(level)}"><div class="small muted">${ok ? ico('check', 16) + ' ' + t('sent') : t('not_sent')}</div><b>${esc(s.name)}</b></a>`; }).join('') || `<div class="empty">${t('none')}</div>`}</div>`;
+    return;
+  }
+  // 1) เลือกระดับชั้น
+  const levels = (META.levels && META.levels.length ? META.levels : d.levels);
+  M().innerHTML = `<p class="muted small">${t('pick_level')}</p><div class="tiles">${levels.map(l => { const subs = subjOfLevel(l), n = subs.filter(s => done(s.subject_id, l)).length, p = subs.length ? Math.round(n / subs.length * 100) : 0;
+    return `<a class="tile" href="#topics/lv/${encodeURIComponent(l)}"><b>${esc(l)}</b><div class="bar ${tone(p)}" style="margin:10px 0 4px"><i style="width:${p}%"></i></div><div class="small muted">${n}/${subs.length} ${t('subject')}</div></a>`; }).join('') || `<div class="empty">${t('none')}</div>`}</div>`;
 }
 
 // ================= ความเห็นครู =================
@@ -831,19 +1064,11 @@ async function comments(classId) {
 
 // ================= ไฟล์ =================
 async function files() {
-  const list = await api('files');
-  M().innerHTML = `<div class="card" style="margin-bottom:16px"><div class="toolbar" style="margin:0">
-      <input class="inp" id="fTitle" placeholder="${t('title_ph')}" style="flex:1;min-width:200px">
-      <select class="sel" id="fCat"><option>LessonPlans</option><option>Templates</option><option>ExamTopics</option><option>Other</option></select>
-      <input type="file" id="fUp"><button class="btn pri" id="fBtn">${ico('upload', 18)} ${t('upload')}</button></div></div>
-    <div class="tw"><table class="t"><thead><tr><th class="l">${t('title_ph')}</th><th>Category</th><th>${t('uploaded_by')}</th><th>Date</th></tr></thead><tbody>
-    ${list.map(f => `<tr><td class="l"><a href="${esc(f.url)}" target="_blank" rel="noopener">${ico('files', 16)} ${esc(f.title)}</a></td><td><span class="chip">${esc(f.category)}</span></td><td>${esc(f.owner)}</td><td class="muted">${esc(f.uploaded_at)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">${t('none')}</td></tr>`}</tbody></table></div>`;
-  $('fBtn').onclick = async () => {
-    const f = $('fUp').files[0]; if (!f) { toast(t('choose_file'), 'bad'); return; }
-    $('fBtn').disabled = true;
-    try { await uploadToDrive(f, $('fCat').value, f.name, $('fTitle').value); toast(t('saved')); route(); }
-    catch (err) { toast(err.message, 'bad'); $('fBtn').disabled = false; }
-  };
+  const list = await api('files').catch(() => []);
+  M().innerHTML = `<div class="card sub-card"><div class="sub-txt"><div class="sub-th">ส่งไฟล์งานที่</div><div class="sub-en">Submit your work files at</div></div>
+      <a class="btn pri sub-btn" href="${esc(submitUrl())}" target="_blank" rel="noopener">${ico('submit', 22)}<span>เว็บส่งงานครู<small>Teacher Work Submission</small></span>${ico('ext', 18)}</a></div>
+    ${list.length ? `<div class="tw" style="margin-top:16px"><table class="t"><thead><tr><th class="l">${t('title_ph')}</th><th>Category</th><th>${t('uploaded_by')}</th><th>Date</th></tr></thead><tbody>
+    ${list.map(f => `<tr><td class="l"><a href="${esc(f.url)}" target="_blank" rel="noopener">${ico('files', 16)} ${esc(f.title)}</a></td><td><span class="chip">${esc(f.category)}</span></td><td>${esc(f.owner)}</td><td class="muted">${esc(f.uploaded_at)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
 }
 function uploadToDrive(file, category, filename, title) {
   if (file.size > 20 * 1024 * 1024) return Promise.reject(new Error('> 20 MB'));
