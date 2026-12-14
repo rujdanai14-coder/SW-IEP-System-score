@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEP Score Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ระบบงานครู สงบ ชัด อ่านง่าย · IDEA: สมุดคะแนนที่จัดระเบียบดี · COLOUR: ขาว/เทาอ่อน + ส้มโรงเรียนเดิม (#e8551f) เป็นสีเน้นเดียว
+   TYPE: IBM Plex Sans Thai (ไทย+อังกฤษ) · LAYOUT: sidebar ซ้าย (คอม), drawer (iPad), bottom nav (มือถือ) */
+:root{color-scheme:light;--bg:#f4f5f7;--card:#fff;--ink:#1b2430;--muted:#667085;--line:#e4e7ec;--soft:#f9fafb;
+  --brand:#e8551f;--brand-d:#c2410c;--brand-t:#fff1eb;--ok:#067647;--ok-t:#e3f6ec;--warn:#b54708;--warn-t:#fff3e0;--bad:#b42318;--bad-t:#fdecea;
+  --r:12px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 'IBM Plex Sans Thai',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--brand-d);text-decoration:none} a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance}
+.ico{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- ปุ่ม ฟอร์ม ป้าย ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--soft);text-decoration:none}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}.btn.pri:hover{background:var(--brand-d)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #fdba74;outline-offset:1px}
+.sel,.inp{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px}
+textarea.inp{padding:10px 12px;width:100%;resize:vertical;line-height:1.6}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.chip.ok{background:var(--ok-t);color:var(--ok);border-color:transparent}.chip.warn{background:var(--warn-t);color:var(--warn);border-color:transparent}
+.chip.bad{background:var(--bad-t);color:var(--bad);border-color:transparent}.chip.brand{background:var(--brand-t);color:var(--brand-d);border-color:transparent}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;font-weight:500;color:var(--muted);min-height:32px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
+.muted{color:var(--muted)} .small{font-size:13px}
+.bar{height:8px;background:#eef0f3;border-radius:99px;overflow:hidden}.bar>i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.bar.ok>i{background:#17b26a}.bar.warn>i{background:#f79009}.bar.bad>i{background:#f04438}
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<style>
+#login{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.lg-art{background:var(--brand);color:#fff;padding:48px clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:40px;position:relative;overflow:hidden}
+.lg-art .org{position:absolute;top:32px;left:clamp(28px,5vw,72px);font-weight:600;letter-spacing:.02em}
+.lg-art h2{font-size:44px;line-height:1.1;max-width:12ch}
+.lg-art p{opacity:.92;max-width:34ch;margin:12px 0 0;font-size:17px}
+.lg-sheet{width:min(420px,100%);transform:rotate(-3deg);background:#fff;border-radius:16px;padding:20px 22px;box-shadow:0 30px 60px rgba(80,20,0,.3);color:var(--ink)}
+.lg-sheet .row{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.lg-sheet .row b{font-weight:600}.lg-sheet .row span{text-align:center;background:var(--soft);border-radius:6px;padding:2px 0}
+.lg-sheet .row span.ok{background:var(--ok-t);color:var(--ok);font-weight:600}
+.lg-form{display:flex;align-items:center;justify-content:center;padding:32px 20px;background:#fff}
+.lg-box{width:100%;max-width:380px}
+.lg-box h1{font-size:30px;margin:18px 0 6px}
+.pw{position:relative;margin:20px 0 12px}.pw .inp{width:100%;min-height:52px;font-size:18px;padding-right:52px;letter-spacing:.08em}
+.pw button{position:absolute;right:6px;top:6px;width:40px;height:40px;border:0;background:none;cursor:pointer;color:var(--muted)}
+.lg-box .btn.pri{width:100%;justify-content:center;min-height:50px;font-size:17px}
+.err{color:var(--bad);min-height:24px;margin:8px 0 0;font-size:14px}
+.demo{margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--brand-t);font-size:14px;line-height:1.8}
+.demo code{background:#fff;padding:1px 8px;border-radius:6px;font-weight:600;color:var(--brand-d)}
+@media(max-width:860px){#login{grid-template-columns:1fr}.lg-art{padding:72px 24px 28px;gap:20px}.lg-art h2{font-size:30px}.lg-sheet{display:none}.lg-art p{font-size:15px}}
+</style>
+<div id="login" hidden>
+  <section class="lg-art">
+    <div class="org">Sarasas Witaed Suksa · IEP</div>
+    <div><h2 data-t="login_hero">ระบบจัดการคะแนน</h2><p data-t="login_hero_sub">กรอกคะแนน ติดตามความครบถ้วน และออกใบแจ้งผล ในที่เดียว</p></div>
+    <div class="lg-sheet" aria-hidden="true">
+      <div class="row"><b>Student</b><span>Att</span><span>Tst</span><span>Ex</span><span>Ttl</span></div>
+      <div class="row"><b>Anna S.</b><span>5</span><span>9</span><span>18</span><span class="ok">44</span></div>
+      <div class="row"><b>Ben C.</b><span>4</span><span>8</span><span>15</span><span class="ok">38</span></div>
+      <div class="row" style="border:0"><b>Chloe W.</b><span>5</span><span>10</span><span>19</span><span class="ok">47</span></div>
+    </div>
+  </section>
+  <section class="lg-form">
+    <form class="lg-box" id="loginForm">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="chip brand" style="padding:4px 12px">IEP Score</span>
+        <div class="seg langSeg"></div>
+      </div>
+      <h1 data-t="login_title">เข้าสู่ระบบ</h1>
+      <p class="muted" data-t="login_sub">ใส่ Token ที่ได้รับจากผู้ดูแลระบบ</p>
+      <div class="pw">
+        <input id="tokenInput" class="inp" type="password" autocomplete="off" required aria-label="Token">
+        <button type="button" id="eyeBtn" aria-label="show"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button class="btn pri" type="submit" id="loginBtn" data-t="login_btn">เข้าสู่ระบบ</button>
+      <p class="err" id="loginErr"></p>
+      <!--DEMO_HINT-->
+    </form>
+  </section>
+</div>
+
+<!-- ================= APP SHELL ================= -->
+<style>
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 12px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.brand b{display:block;line-height:1.2}.brand span{font-size:13px;color:var(--muted)}
+.side h4{margin:16px 10px 6px;font-size:12px;color:var(--muted);font-weight:600}
+.side a.nav{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:9px;color:var(--ink);font-weight:500;min-height:42px}
+.side a.nav:hover{background:var(--soft);text-decoration:none}
+.side a.nav.on{background:var(--brand-t);color:var(--brand-d)}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px 8px 0;border-top:1px solid var(--line)}
+.av{width:36px;height:36px;border-radius:50%;background:#1f2d3d;color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.me b{display:block;font-size:14px;line-height:1.2}.me span{font-size:12px;color:var(--muted)}
+.me button{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--muted);width:40px;height:40px;border-radius:8px}.me button:hover{background:var(--soft)}
+.top{position:sticky;top:0;z-index:5;background:rgba(244,245,247,.92);backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid transparent}
+.top h1{font-size:22px;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sideLang{display:none;margin:12px 8px 0}
+.side a.nav.ext .ico:last-child{margin-left:auto;color:var(--muted)}
+.appBtn{color:var(--ink)}.appBtn:hover{border-color:var(--brand);color:var(--brand-d)}
+@media(max-width:1180px){.appBtn span{display:none}.appBtn{padding:0 10px}}
+.burger{display:none;border:1px solid var(--line);background:#fff;border-radius:10px;width:42px;height:42px;cursor:pointer;place-items:center}
+.content{padding:8px clamp(16px,3vw,32px) 120px;max-width:1320px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px}
+.card h2{font-size:17px;margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.bnav{display:none}
+.scrim{display:none}
+@media(max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:280px;z-index:30;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.15)}
+  .side.open{transform:none}
+  .scrim.open{display:block;position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:25}
+  .burger{display:grid}
+}
+@media(max-width:700px){
+  .top h1{font-size:18px}
+  .top .termSel{max-width:150px}
+  .top .langSeg{display:none}
+  .appBtn{display:none}
+  .sideLang{display:inline-flex}
+  .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:4px 0;min-height:48px;justify-content:center}
+  .bnav a.on{color:var(--brand-d)}
+  .content{padding-bottom:140px}
+}
+</style>
+<div id="app" hidden>
+  <div class="scrim" id="scrim"></div>
+  <div class="shell">
+    <aside class="side" id="side">
+      <div class="brand"><div class="logo">IEP</div><div><b>Score System</b><span id="yearLbl"></span></div></div>
+      <nav id="nav"></nav>
+      <div class="seg langSeg sideLang"></div>
+      <div class="me"><div class="av" id="meAv"></div><div><b id="meName"></b><span id="meRole"></span></div>
+        <button id="logoutBtn" aria-label="Logout" title="Logout"><svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+    </aside>
+    <div>
+      <header class="top">
+        <button class="burger" id="burger" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+        <h1 id="pageTitle"></h1>
+        <a class="btn appBtn" id="appBtn" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span></span></a>
+        <select class="sel termSel" id="termSel" aria-label="Term"></select>
+        <div class="seg langSeg"></div>
+      </header>
+      <!--DEMO_BANNER-->
+      <main class="content" id="main"></main>
+    </div>
+  </div>
+  <nav class="bnav" id="bnav"></nav>
+  <div id="toast" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:50" hidden></div>
+  <div id="modal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(16,24,40,.45);display:grid;place-items:center;padding:20px"></div>
+</div>
+
+<!-- ================= PAGE STYLES ================= -->
+<style>
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat .k{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.stat .v{font-size:30px;font-weight:700;line-height:1.1}
+.stat .v small{font-size:15px;font-weight:500;color:var(--muted)}
+.dash{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.cls{display:grid;grid-template-columns:72px minmax(0,1fr) 160px auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.cls:first-of-type{border-top:0}
+.tag{font-weight:700;background:var(--soft);border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0}
+.ev{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.ev:first-child{border-top:0}
+.ev .d{width:44px;flex:none;text-align:center;background:var(--brand-t);color:var(--brand-d);border-radius:8px;font-weight:700;padding:4px 0;line-height:1.2;font-size:13px}
+.hrow{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:6px 0;font-size:14px}
+.hrow b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hrow span{text-align:right;font-variant-numeric:tabular-nums}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+@media(max-width:1180px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dash{grid-template-columns:1fr}}
+@media(max-width:560px){.cls{grid-template-columns:60px minmax(0,1fr) auto}.cls .bar-wrap{grid-column:2/4;order:3}.stat .v{font-size:24px}.hrow{grid-template-columns:96px minmax(0,1fr) 40px}}
+
+/* tables */
+.tw{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff;max-height:calc(100vh - 220px)}
+table.t{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
+.t th{position:sticky;top:0;z-index:2;background:#f2f4f7;color:#344054;font-weight:600;text-align:center;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t th small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.t td{padding:8px 10px;border-bottom:1px solid #f0f1f3;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t tr:last-child td{border-bottom:0}
+.t .l{text-align:left}
+.t tbody tr:hover td{background:#fcfcfd}
+.t .stk{position:sticky;left:0;z-index:1;background:#fff}
+.t th.stk{z-index:3;background:#f2f4f7}
+.t .fail{color:var(--bad);font-weight:600}
+.t tfoot td{background:#f9fafb;font-weight:600}
+
+/* heatmap */
+.hm td.c{padding:4px}
+.hm a.cell{display:block;border-radius:8px;padding:8px 4px;font-weight:600;min-width:58px}
+.hm a.cell:hover{text-decoration:none;filter:brightness(.96)}
+.c0{background:var(--bad-t);color:var(--bad)}.cmid{background:var(--warn-t);color:var(--warn)}.c100{background:var(--ok-t);color:var(--ok)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* gradebook */
+.gb-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.gb-head h2{font-size:22px;margin-right:auto}
+input.sc{width:58px;height:38px;text-align:center;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+input.sc:hover{border-color:#cfd4dc}
+input.sc:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px #fed7c3}
+input.sc.err{border-color:var(--bad);background:var(--bad-t)}
+input.sc.chg{background:#fffaeb}
+input.sc:disabled{background:var(--soft);color:var(--muted)}
+.fill{display:block;margin:4px auto 0;border:0;background:none;color:var(--brand-d);font-size:11px;cursor:pointer;padding:2px 6px;border-radius:5px}
+.fill:hover{background:var(--brand-t)}
+.done-i{color:#17b26a}.todo-i{color:#d0d5dd}
+.sname b{font-weight:500}.sname span{color:var(--muted);font-size:13px;margin-left:6px}
+.savebar{position:sticky;bottom:12px;margin-top:16px;display:flex;align-items:center;gap:12px;padding:12px 16px;background:#1f2d3d;color:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(16,24,40,.25)}
+.savebar .grow{flex:1}
+.m-only{display:none}.ncol{display:none}.gb-m{display:none}
+.fab{align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:transparent;color:#fff;cursor:pointer;flex:none}
+@media(max-width:700px){
+  .desk-only{display:none!important}
+  .m-only{display:inline-flex}
+  .gb-m{display:block;margin-bottom:12px;padding:4px 16px}
+  .pick{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:#2e6f9e}
+  .pick:nth-child(2){color:#3a9d5d}
+  .pick select{flex:1;border:0;background:none;font-size:19px;font-weight:600;color:var(--ink);min-height:44px}
+  .pick-foot{display:flex;gap:8px;align-items:center;padding:10px 0 8px;flex-wrap:wrap}
+  #gb [data-col]{display:none}
+  #gb [data-col].on{display:table-cell}
+  #gb .no,#gb .pa,#gb .fin2,#gb .st,#gb .pa-h,#gb .fin-h,#gb .st-h{display:none}
+  #gb th{position:static;background:#fff;color:var(--ink);font-size:16px;text-align:left;border-bottom:2px solid var(--line);padding:12px 10px}
+  #gb th.sch{text-align:center}
+  .mlabel{flex-direction:column;align-items:center;line-height:1.2}.mlabel small{display:block;color:var(--muted);font-size:13px}
+  #gb td{white-space:normal;padding:10px;border-bottom:1px solid var(--line)}
+  #gb .sname{font-size:16px;line-height:1.35}#gb .sname span{display:block;margin:0}
+  .mfin{display:block;font-style:normal;font-size:12px;color:var(--muted);margin-top:2px}
+  .t .stk{position:static}
+  input.sc{width:66px;height:52px;font-size:19px;background:var(--soft);border-color:transparent;border-radius:12px}
+  input.nt{width:100%;min-height:48px;min-width:110px;border-radius:12px;background:#fcfcfd}
+  input.nt.chg{background:#fffaeb}
+  .savebar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));margin:0;border-radius:0;padding:10px 14px;z-index:15}
+  .fab-del{position:fixed;right:16px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:16;width:58px;height:58px;background:#2e6f9e;border:0;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .content{padding-bottom:220px}
+}
+
+/* forms rows */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.cm-row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.cm-row:first-child{border-top:0}
+@media(max-width:700px){.cm-row{grid-template-columns:1fr;gap:6px}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:block;padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.tile:hover{border-color:var(--brand);text-decoration:none}
+.tile b{font-size:18px;display:block}
+/* report cards */
+.rc{max-width:760px;margin:0 auto 20px}
+.rc-h{text-align:center;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:14px}
+.sign{display:flex;justify-content:space-around;margin-top:48px;text-align:center;gap:20px;flex-wrap:wrap}
+@media print{.side,.top,.bnav,.noprint,.demo-banner,.savebar{display:none!important}.shell{display:block}.content{padding:0;max-width:none}.card{box-shadow:none;border:0}.rc{page-break-after:always}body{background:#fff}}
+</style>
+
+<script>
+// ===== ตั้งค่า: ใส่ URL ของ Web app ที่ได้จากการ Deploy Apps Script =====
+const API_URL = 'https://script.google.com/macros/s/AKfycbz2QseXhnU2HqZGhz400pdwpleeernOwaml6kQgHivOJ_n9HBI8WGgagXMUfQyaOy7p/exec';
+// ลิงก์เว็บส่งงานครู (ถ้าตั้ง submit_site_url ในชีต Settings จะใช้ค่านั้นแทน)
+const SUBMIT_SITE_URL = 'https://rujdanai14-coder.github.io/teacher-submit-/';
+
+{
+// ---------- ภาษา ----------
+const I18N = {
+  th: {
+    login_hero:'ระบบจัดการคะแนน', login_hero_sub:'กรอกคะแนน ติดตามความครบถ้วน และออกใบแจ้งผล ในที่เดียว',
+    login_title:'เข้าสู่ระบบ', login_sub:'ใส่ Token ที่ได้รับจากผู้ดูแลระบบ', login_btn:'เข้าสู่ระบบ', logging:'กำลังตรวจสอบ…',
+    g_main:'เมนูหลัก', g_scores:'คะแนน', g_paper:'งานเอกสาร', g_report:'รายงาน',
+    home:'หน้าแรก', students:'นักเรียน', input:'กรอกคะแนน', view:'ดูคะแนน', greenbook:'สมุดพก', completion:'ความครบถ้วน', failed:'ไม่ผ่านเกณฑ์',
+    topics:'หัวข้อสอบ', comments:'ความเห็นครู', files:'ไฟล์', reports:'ใบแจ้งผล', more:'เมนู',
+    admin:'ผู้ดูแลระบบ', teacher:'ครู', loading:'กำลังโหลด…', back:'กลับ', save:'บันทึก', saved:'บันทึกแล้ว', print:'พิมพ์', copy:'คัดลอกไปวางใน Excel', copied:'คัดลอกแล้ว',
+    hello:'สวัสดี', week:'สัปดาห์ที่', deadline:'ปิดรับคะแนน', days_left:'วัน', overdue:'เลยกำหนดแล้ว', today:'วันนี้',
+    my_grading:'คะแนนที่กรอกครบ', classes_done:'ห้องที่ครบ', my_comments:'ความเห็นครูประจำชั้น', my_topics:'หัวข้อสอบที่ส่ง',
+    my_classes:'ห้องที่ฉันสอน', enter:'กรอกคะแนน', this_week:'สัปดาห์นี้', no_events:'ไม่มีกิจกรรม', memos:'ประกาศ', overview:'ภาพรวมทั้งโรงเรียน',
+    no_classes:'ยังไม่มีห้องที่คุณสอนในระบบ', all_classes:'ทุกห้อง (ดูอย่างเดียว)', students_n:'คน', complete:'ครบ',
+    read_only:'ดูได้อย่างเดียว', editable:'แก้ไขได้', locked:'เลยกำหนดส่ง', fill_max:'เต็มทั้งช่อง', unsaved:'แถวที่ยังไม่บันทึก', all_saved:'บันทึกครบแล้ว',
+    over_max:'มีช่องที่เกินคะแนนเต็ม', leave_q:'ยังไม่ได้บันทึกคะแนน', leave_msg:'ถ้าออกจากหน้านี้ คะแนนที่แก้จะหายไป', stay:'อยู่ต่อ', discard:'ออกโดยไม่บันทึก', save_leave:'บันทึกแล้วไปต่อ',
+    student:'นักเรียน', total_pa:'รวม PA', final:'รวม', exam:'สอบ', reex:'สอบซ่อม',
+    detailed:'ละเอียด', compact:'ย่อ', semester:'รวมภาค', class:'ห้อง', subject:'วิชา', grade:'เกรด', sem:'ภาคเรียน',
+    legend_0:'ยังไม่เริ่ม', legend_mid:'กำลังกรอก', legend_100:'ครบแล้ว', overall:'ภาพรวม', cells_done:'ช่องที่ครบ',
+    failed_n:'รายการ', none:'ไม่มี', score:'คะแนน', all:'ทั้งหมด',
+    topics_hint:'เขียว = ส่งแล้ว · เทา = ยังไม่ส่ง', topics_ph:'พิมพ์หัวข้อสอบ บรรทัดละหัวข้อ', attach:'ไฟล์แนบ', open_file:'เปิดไฟล์',
+    comments_hint:'ครูประจำชั้นเขียนได้เฉพาะห้องของตัวเอง', chars:'ตัวอักษร',
+    upload:'อัปโหลด', title_ph:'ชื่อไฟล์ / หัวข้อ', choose_file:'เลือกไฟล์ก่อน', uploaded_by:'โดย',
+    total:'รวม', girls:'หญิง', boys:'ชาย', inactive:'พักการเรียน', homeroom:'ครูประจำชั้น', name:'ชื่อ', nickname:'ชื่อเล่น',
+    pick_item:'หัวข้อคะแนน', g_apps:'เว็บอื่นของโรงเรียน', submit_site:'เว็บส่งงานครู', clear_col_q:'ลบคะแนนหัวข้อนี้ทั้งห้อง?', clear_col_msg:'คะแนนและความเห็นของหัวข้อนี้จะถูกล้าง (ยังไม่บันทึกจนกว่าจะกดบันทึก)', clear:'ลบ', no_view_access:'ยังไม่มีห้องที่คุณสอนหรือเป็นครูประจำชั้น ติดต่อแอดมิน', top:'ขึ้นบนสุด', full_score:'คะแนนเต็ม', comment:'ความเห็น', pick_class:'เลือกห้อง', eval:'ผลการประเมิน', year:'ปีการศึกษา', no:'เลขที่'
+  },
+  en: {
+    login_hero:'Score Management', login_hero_sub:'Enter scores, track completion and print report cards in one place.',
+    login_title:'Sign in', login_sub:'Enter the token you received from the administrator', login_btn:'Sign in', logging:'Checking…',
+    g_main:'Main', g_scores:'Scores', g_paper:'Paperwork', g_report:'Reports',
+    home:'Home', students:'Students', input:'Enter scores', view:'View scores', greenbook:'Green books', completion:'Completion', failed:'Failed students',
+    topics:'Exam topics', comments:'Comments', files:'Files', reports:'Report cards', more:'Menu',
+    admin:'Administrator', teacher:'Teacher', loading:'Loading…', back:'Back', save:'Save', saved:'Saved', print:'Print', copy:'Copy for Excel', copied:'Copied',
+    hello:'Hello', week:'Week', deadline:'Score deadline', days_left:'days', overdue:'Past deadline', today:'Today',
+    my_grading:'Scores complete', classes_done:'classes done', my_comments:'Homeroom comments', my_topics:'Exam topics sent',
+    my_classes:'My classes', enter:'Enter scores', this_week:'This week', no_events:'No events', memos:'Memos', overview:'School overview',
+    no_classes:'No classes are assigned to you yet', all_classes:'All classes (view only)', students_n:'students', complete:'complete',
+    read_only:'View only', editable:'Editable', locked:'Deadline passed', fill_max:'Fill max', unsaved:'unsaved rows', all_saved:'All changes saved',
+    over_max:'Some cells are above the maximum', leave_q:'Scores not saved', leave_msg:'If you leave this page, your changes will be lost.', stay:'Stay', discard:'Leave without saving', save_leave:'Save and continue',
+    student:'Student', total_pa:'Total PA', final:'Final', exam:'Exam', reex:'Re-exam',
+    detailed:'Detailed', compact:'Compact', semester:'Semester', class:'Class', subject:'Subject', grade:'Grade', sem:'Semester',
+    legend_0:'Not started', legend_mid:'In progress', legend_100:'Complete', overall:'Overall', cells_done:'cells complete',
+    failed_n:'records', none:'None', score:'Score', all:'All',
+    topics_hint:'Green = submitted · Grey = not yet', topics_ph:'Type exam topics, one per line', attach:'Attachment', open_file:'Open file',
+    comments_hint:'Homeroom teachers can edit their own class only', chars:'characters',
+    upload:'Upload', title_ph:'File title', choose_file:'Choose a file first', uploaded_by:'by',
+    total:'Total', girls:'Girls', boys:'Boys', inactive:'Inactive', homeroom:'Homeroom', name:'Name', nickname:'Nickname',
+    pick_item:'Score item', g_apps:'School apps', submit_site:'Work submission', clear_col_q:'Clear this item for the whole class?', clear_col_msg:'Scores and comments for this item will be cleared (not saved until you press Save)', clear:'Clear', no_view_access:'You have no classes assigned (teaching or homeroom). Please contact the admin.', top:'Back to top', full_score:'Full score', comment:'Comment', pick_class:'Choose a class', eval:'Evaluation Results', year:'Academic Year', no:'No.'
+  }
+};
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+                sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, sset(k, v) { try { v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+let LANG = store.get('iepLang') || 'th';
+const t = k => (I18N[LANG] && I18N[LANG][k]) || I18N.th[k] || k;
+
+// ---------- ไอคอน ----------
+const P = {
+  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  students:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/>',
+  input:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+  view:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  greenbook:'<path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h11"/>',
+  completion:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  failed:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.5"/>',
+  topics:'<path d="M8 6h12M8 12h12M8 18h12M3.5 6h.5M3.5 12h.5M3.5 18h.5"/>',
+  comments:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+  files:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+  reports:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/>',
+  more:'<path d="M3 6h18M3 12h18M3 18h18"/>',
+  apps:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  submit:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>', check:'<path d="M5 12l5 5 9-10"/>', dot:'<circle cx="12" cy="12" r="4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', back:'<path d="M15 5l-7 7 7 7"/>', upload:'<path d="M12 16V4M6 10l6-6 6 6M4 20h16"/>'
+};
+const ico = (k, s = 20) => `<svg class="ico" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${P[k] || ''}</svg>`;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const $ = id => document.getElementById(id);
+const M = () => $('main');
+
+// ---------- เรียก API ----------
+let TOKEN = store.sget('iepToken') || '';
+let META = null, ME = null, TERM = null;
+// ห้องที่ผู้ใช้ดูข้อมูลได้ (backend ส่ง view_classes = null ถ้าเป็นแอดมิน = ทุกห้อง)
+const canView = id => !META.view_classes || META.view_classes.includes(id);
+const VIEW_CLASSES = () => META.classes.filter(c => canView(c.class_id));
+const noAccess = () => `<div class="empty">${t('no_view_access')}</div>`;
+async function api(action, params = {}) {
+  const res = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: TOKEN, ...params }) });
+  const j = await res.json();
+  if (!j.ok) { if (/Token|เข้าสู่ระบบ/.test(j.error) && action !== 'login') logout(); throw new Error(j.error); }
+  return j.data;
+}
+window.__api = (...a) => api(...a);
+
+// ---------- ภาษา + เมนู ----------
+const submitUrl = () => (META && META.settings.submit_site_url) || SUBMIT_SITE_URL;
+const NAV = [
+  ['g_main', ['home', 'students']],
+  ['g_scores', ['input', 'view', 'completion', 'greenbook', 'failed']],
+  ['g_paper', ['topics', 'comments', 'files']],
+  ['g_report', ['reports']]
+];
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll('.langSeg').forEach(s => {
+    s.innerHTML = ['th', 'en'].map(l => `<button type="button" class="${l === LANG ? 'on' : ''}" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
+  });
+  $('nav').innerHTML = NAV.map(([g, items]) => `<h4>${t(g)}</h4>` + items.map(k => `<a class="nav" href="#${k}" data-k="${k}">${ico(k)}<span>${t(k)}</span></a>`).join('')).join('');
+  $('nav').innerHTML += `<h4>${t('g_apps')}</h4><a class="nav ext" href="${esc(submitUrl())}" target="_blank" rel="noopener">${ico('submit')}<span>${t('submit_site')}</span>${ico('ext', 16)}</a>`;
+  const ab = $('appBtn'); if (ab) { ab.href = submitUrl(); ab.title = t('submit_site'); ab.querySelector('span').textContent = t('submit_site'); }
+  $('bnav').innerHTML = ['home', 'input', 'completion', 'comments'].map(k => `<a href="#${k}" data-k="${k}">${ico(k, 22)}<span>${t(k)}</span></a>`).join('') +
+    `<a href="#" id="bMore">${ico('more', 22)}<span>${t('more')}</span></a>`;
+  $('bMore').onclick = e => { e.preventDefault(); openSide(true); };
+  if (ME) $('meRole').textContent = t(ME.role === 'admin' ? 'admin' : 'teacher');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  LANG = b.dataset.lang; store.set('iepLang', LANG); applyLang(); if (ME) route();
+});
+const openSide = o => { $('side').classList.toggle('open', o); $('scrim').classList.toggle('open', o); };
+$('burger').onclick = () => openSide(true); $('scrim').onclick = () => openSide(false);
+
+// ---------- Login ----------
+$('eyeBtn').onclick = () => { const i = $('tokenInput'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  TOKEN = $('tokenInput').value.trim();
+  const b = $('loginBtn'); b.disabled = true; b.textContent = t('logging'); $('loginErr').textContent = '';
+  try { await start(); } catch (err) { $('loginErr').textContent = err.message; }
+  finally { b.disabled = false; b.textContent = t('login_btn'); }
+});
+$('logoutBtn').onclick = logout;
+function logout() { store.sset('iepToken', null); TOKEN = ''; ME = null; DIRTY = null; history.replaceState(null, '', location.pathname); showLogin(); }
+function showLogin() { $('app').hidden = true; $('login').hidden = false; applyLang(); }
+
+async function start() {
+  ME = await api('login');
+  store.sset('iepToken', TOKEN);
+  META = await api('meta');
+  TERM = store.sget('iepTerm') || META.settings.current_term || META.terms[0].term_id;
+  $('meName').textContent = ME.name; $('meAv').textContent = (String(ME.name || '?').replace(/^(นางสาว|น\.ส\.|นาย|นาง|ดร\.|MRS?\.?|MS\.?|MISS|DR\.?)\s*/i, '').trim() || '?').slice(0, 1).toUpperCase();
+  $('yearLbl').textContent = META.settings.academic_year || '';
+  $('termSel').innerHTML = META.terms.map(x => `<option value="${esc(x.term_id)}">${esc(x.term_id)} · ${esc(x.name)}</option>`).join('');
+  $('termSel').value = TERM;
+  $('login').hidden = true; $('app').hidden = false;
+  applyLang(); route();
+}
+$('termSel').onchange = e => { TERM = e.target.value; store.sset('iepTerm', TERM); route(); };
+
+// ---------- Router ----------
+let DIRTY = null, LAST_HASH = '';
+const PAGES = { home, students, input, view, completion, greenbook, failed, topics, comments, files, reports };
+const TERM_PAGES = ['home', 'input', 'view', 'completion', 'failed', 'topics', 'comments', 'reports'];
+window.addEventListener('hashchange', () => {
+  if (DIRTY && DIRTY.count() > 0) { const target = location.hash; history.replaceState(null, '', LAST_HASH || '#home'); confirmLeave(target); return; }
+  route();
+});
+async function route() {
+  LAST_HASH = location.hash; DIRTY = null; openSide(false);
+  const [name, ...rest] = (location.hash.slice(1) || 'home').split('/');
+  const key = PAGES[name] ? name : 'home';
+  document.querySelectorAll('[data-k]').forEach(a => a.classList.toggle('on', a.dataset.k === key));
+  $('pageTitle').textContent = t(key);
+  $('termSel').hidden = !TERM_PAGES.includes(key);
+  M().innerHTML = `<div class="empty">${t('loading')}</div>`;
+  try { await PAGES[key](...rest.map(decodeURIComponent)); }
+  catch (err) { M().innerHTML = `<div class="card" style="border-color:#fecdca;background:var(--bad-t);color:var(--bad)">${esc(err.message)}</div>`; }
+  window.scrollTo(0, 0);
+}
+const go = h => { location.hash = h; };
+function toast(msg, kind = 'ok') {
+  const el = $('toast');
+  el.innerHTML = `<div class="chip ${kind}" style="padding:10px 18px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.15)">${esc(msg)}</div>`;
+  el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600);
+}
+function modal(html) { const m = $('modal'); m.innerHTML = `<div class="card" style="max-width:420px;width:100%">${html}</div>`; m.hidden = false; return m; }
+function confirmLeave(target) {
+  const m = modal(`<h2>${t('leave_q')}</h2><p class="muted">${t('leave_msg')}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px">
+      <button class="btn" data-a="stay">${t('stay')}</button><button class="btn" data-a="go">${t('discard')}</button><button class="btn pri" data-a="save">${t('save_leave')}</button></div>`);
+  m.onclick = async e => {
+    const a = e.target.dataset.a; if (!a) return;
+    m.hidden = true;
+    if (a === 'go') { DIRTY = null; location.hash = target; }
+    if (a === 'save') { if (await DIRTY.save()) { DIRTY = null; location.hash = target; } }
+  };
+}
+window.addEventListener('beforeunload', e => { if (DIRTY && DIRTY.count() > 0) { e.preventDefault(); e.returnValue = ''; } });
+
+const subjName = id => (META.subjects.find(s => s.subject_id === id) || {}).name || id;
+const termName = id => (META.terms.find(x => x.term_id === id) || {}).name || id;
+const tone = p => p >= 100 ? 'ok' : p > 0 ? 'warn' : 'bad';
+const heat = p => p >= 100 ? 'c100' : p > 0 ? 'cmid' : 'c0';
+const pageHead = (title, extra = '') => `<div class="gb-head"><h2>${title}</h2>${extra}</div>`;
+const backLink = h => `<a class="btn sm noprint" href="${h}">${ico('back', 16)} ${t('back')}</a>`;
+
+// ================= หน้าแรก (แดชบอร์ด) =================
+async function home() {
+  const d = await api('dashboard', { term_id: TERM });
+  const mine = d.mine, done = mine.filter(m => m.pct >= 100).length;
+  const avg = mine.length ? Math.round(mine.reduce((a, m) => a + m.pct, 0) / mine.length) : 0;
+  const cmD = d.homeroom.reduce((a, h) => a + h.done, 0), cmT = d.homeroom.reduce((a, h) => a + h.total, 0);
+  const tpD = d.topics.filter(x => x.done).length;
+  const dl = d.term.daysLeft;
+  const dlTxt = dl === null ? '–' : dl < 0 ? `<span style="color:var(--bad)">${t('overdue')}</span>` : dl === 0 ? t('today') : `${dl} <small>${t('days_left')}</small>`;
+  const events = String(d.week?.notes || '').split('\n').filter(Boolean);
+  M().innerHTML = `
+  <div style="margin:8px 0 18px"><h2 style="font-size:26px">${t('hello')}, ${esc(ME.name)}</h2>
+    <p class="muted" style="margin:4px 0 0">${esc(d.term.name)}${d.week ? ` · ${t('week')} ${esc(d.week.week)}` : ''}</p></div>
+  <div class="grid stats">
+    <div class="card stat"><span class="k">${ico('clock', 18)} ${t('deadline')}</span><span class="v">${dlTxt}</span><span class="small muted">${esc(d.term.input_deadline || '')}</span></div>
+    <div class="card stat"><span class="k">${ico('input', 18)} ${t('my_grading')}</span><span class="v">${avg}<small>%</small></span><div class="bar ${tone(avg)}"><i style="width:${avg}%"></i></div><span class="small muted">${done}/${mine.length} ${t('classes_done')}</span></div>
+    <div class="card stat"><span class="k">${ico('comments', 18)} ${t('my_comments')}</span><span class="v">${cmD}<small>/${cmT}</small></span><span class="small muted">${d.homeroom.map(h => esc(h.class_id)).join(', ') || '–'}</span></div>
+    <div class="card stat"><span class="k">${ico('topics', 18)} ${t('my_topics')}</span><span class="v">${tpD}<small>/${d.topics.length}</small></span><span class="small muted">${d.topics.filter(x => !x.done).map(x => esc(x.subject_id + ' ' + x.level)).slice(0, 4).join(', ')}</span></div>
+  </div>
+  <div class="grid dash" style="margin-top:16px">
+    <div class="grid">
+      <div class="card"><h2>${t('my_classes')}</h2>
+        ${mine.length ? mine.map(m => `<div class="cls"><div class="tag">${esc(m.class_id)}</div>
+          <div><b>${esc(m.subject)}</b><div class="small muted">${m.done}/${m.total} ${t('students_n')} ${t('complete')}</div></div>
+          <div class="bar-wrap"><div class="bar ${tone(m.pct)}"><i style="width:${m.pct}%"></i></div><div class="small muted" style="text-align:right">${m.pct}%</div></div>
+          <a class="btn sm ${m.pct < 100 ? 'pri' : ''}" href="#input/${esc(m.class_id)}/${esc(m.subject_id)}">${t('enter')}</a></div>`).join('')
+        : `<div class="empty">${t('no_classes')}</div>`}
+      </div>
+      <div class="card"><h2>${t('overview')}</h2>
+        ${d.overview.map(o => `<div class="hrow"><b title="${esc(o.name)}">${esc(o.name)}</b><div class="bar ${tone(o.pct)}"><i style="width:${o.pct}%"></i></div><span>${o.pct}%</span></div>`).join('')}
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><h2>${t('this_week')}</h2>
+        ${events.length ? events.map(e => { const m = e.match(/^(\d+)\s*\((\w+)\)\s*-\s*(.*)$/);
+          return m ? `<div class="ev"><div class="d">${esc(m[1])}<br>${esc(m[2])}</div><div>${esc(m[3])}</div></div>` : `<div class="ev"><div>${esc(e)}</div></div>`; }).join('') : `<p class="muted">${t('no_events')}</p>`}
+      </div>
+      <div class="card"><h2>${t('memos')}</h2>
+        ${d.memos.map(m => `<div class="ev"><div><b>${esc(m.title)}</b><div class="small muted">${esc(m.date)}</div><div class="small">${esc(m.body)}</div></div></div>`).join('') || `<p class="muted">–</p>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ================= นักเรียน =================
+async function students(classId) {
+  if (classId) {
+    const list = await api('classStudents', { class_id: classId });
+    M().innerHTML = pageHead(`${backLink('#students')} &nbsp;${esc(classId)} <span class="chip">${list.length} ${t('students_n')}</span>`, `<button class="btn noprint" onclick="print()">${ico('reports', 18)} ${t('print')}</button>`) +
+      `<div class="tw"><table class="t"><thead><tr><th>#</th><th class="l">${t('name')}</th><th class="l">ชื่อไทย</th><th>${t('nickname')}</th><th>M/F</th></tr></thead><tbody>
+      ${list.map(s => `<tr><td>${esc(s.number)}</td><td class="l">${esc(s.name_en)}</td><td class="l">${esc(s.name_th)}</td><td>${esc(s.nickname)}</td><td>${esc(s.gender)}</td></tr>`).join('')}</tbody></table></div>`;
+    return;
+  }
+  const rows = await api('students');
+  const sum = k => rows.reduce((a, r) => a + r[k], 0);
+  M().innerHTML = `<div class="tw"><table class="t"><thead><tr><th class="l">${t('class')}</th><th>${t('total')}</th><th>${t('girls')}</th><th>${t('boys')}</th><th>${t('inactive')}</th><th class="l">${t('homeroom')}</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l">${canView(r.class_id) ? `<a href="#students/${esc(r.class_id)}"><b>${esc(r.class_id)}</b></a>` : `<b>${esc(r.class_id)}</b>`}</td><td>${r.total}</td><td>${r.girls}</td><td>${r.boys}</td><td>${r.inactive || ''}</td><td class="l">${esc(r.homeroom)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td class="l">${t('total')}</td><td>${sum('total')}</td><td>${sum('girls')}</td><td>${sum('boys')}</td><td>${sum('inactive')}</td><td></td></tr></tfoot></table></div>`;
+}
+
+// ================= กรอกคะแนน =================
+async function input(classId, subjectId) {
+  if (classId && subjectId) return gradebook(classId, subjectId);
+  const [g, d] = await Promise.all([api('inputGrid', { term_id: TERM }), api('dashboard', { term_id: TERM })]);
+  const has = {}; g.cells.forEach(c => has[c.class_id + '|' + c.subject_id] = c.mine);
+  const mineTiles = d.mine.length ? `<div class="tiles">${d.mine.map(m => `<a class="tile" href="#input/${esc(m.class_id)}/${esc(m.subject_id)}">
+      <div class="small muted">${esc(m.subject)}</div><b>${esc(m.class_id)}</b><div class="bar ${tone(m.pct)}" style="margin:10px 0 4px"><i style="width:${m.pct}%"></i></div>
+      <div class="small muted">${m.done}/${m.total} · ${m.pct}%</div></a>`).join('')}</div>` : `<div class="empty">${t('no_classes')}</div>`;
+  M().innerHTML = `
+    ${g.deadlinePassed ? `<div class="card" style="background:var(--warn-t);border-color:#fedf89;color:var(--warn);margin-bottom:16px">${ico('clock', 18)} ${t('locked')}</div>` : ''}
+    <div class="card"><h2>${t('my_classes')} · ${esc(TERM)}</h2>${mineTiles}</div>
+    <div class="card" style="margin-top:16px"><h2>${ME.role === 'admin' ? t('all') : t('all_classes')}</h2>
+      <div class="tw"><table class="t"><thead><tr><th class="l stk">${t('subject')}</th>${META.classes.map(c => `<th>${esc(c.class_id)}</th>`).join('')}</tr></thead><tbody>
+      ${META.subjects.map(s => `<tr><td class="l stk"><b>${esc(s.subject_id)}</b></td>${META.classes.map(c => {
+        const k = c.class_id + '|' + s.subject_id; if (!(k in has)) return '<td></td>';
+        if (!has[k] && !canView(c.class_id)) return '<td class="muted">·</td>';
+        return `<td><a href="#input/${esc(c.class_id)}/${esc(s.subject_id)}" style="${has[k] ? 'font-weight:600' : 'color:var(--muted)'}">${has[k] ? ico('input', 16) : '·'}</a></td>`;
+      }).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+
+async function gradebook(classId, subjectId) {
+  const term = TERM;
+  const [g, grid] = await Promise.all([
+    api('gradebook', { term_id: term, class_id: classId, subject_id: subjectId }),
+    api('inputGrid', { term_id: term })
+  ]);
+  const st = g.structure, can = g.canEdit;
+  const cols = [...st.pa.map(p => ({ key: p.key, label: p.name || p.code, max: p.max })), { key: 'exam', label: t('exam'), max: st.examMax }, { key: 'reex', label: t('reex'), max: st.examMax }];
+  const sig = r => cols.map(c => String(r[c.key] ?? '') + '~' + String((r.notes || {})[c.key] || '')).join('|');
+  const orig = {}; g.rows.forEach(r => { r.notes = r.notes || {}; orig[r.student_id] = sig(r); });
+  const mine = grid.cells.filter(c => c.mine);
+  if (!mine.some(c => c.class_id === classId && c.subject_id === subjectId)) mine.unshift({ class_id: classId, subject_id: subjectId });
+  let sel = store.sget('iepCol') && cols.some(c => c.key === store.sget('iepCol')) ? store.sget('iepCol') : cols[0].key;
+
+  M().innerHTML = `
+    <div class="gb-head desk-only">${backLink('#input')}<h2>${esc(classId)} · ${esc(subjName(subjectId))}</h2>
+      <span class="chip">${esc(term)}</span><span class="chip ${can ? 'ok' : 'warn'}">${can ? t('editable') : t('read_only')}</span><span class="chip gbProg"></span></div>
+    <div class="card gb-m">
+      <label class="pick">${ico('files', 22)}<select id="mCls" aria-label="${t('class')}">${mine.map(c => `<option value="${esc(c.class_id)}/${esc(c.subject_id)}" ${c.class_id === classId && c.subject_id === subjectId ? 'selected' : ''}>${esc(c.class_id)} · ${esc(subjName(c.subject_id))}</option>`).join('')}</select></label>
+      <label class="pick">${ico('input', 22)}<select id="mCol" aria-label="${t('pick_item')}">${cols.map(c => `<option value="${c.key}" ${c.key === sel ? 'selected' : ''}>${esc(c.label)} (${c.max})</option>`).join('')}</select></label>
+      <div class="pick-foot"><span class="chip ${can ? 'ok' : 'warn'}">${can ? t('editable') : t('read_only')}</span><span class="chip gbProg"></span><span style="flex:1"></span>
+        ${can ? `<button class="btn sm" id="mFill" type="button">${t('fill_max')}</button>` : ''}</div>
+    </div>
+    <div class="tw" style="max-height:none"><table class="t gbt" id="gb"><thead><tr><th class="stk no">#</th><th class="l stk sname" style="left:44px"><span class="desk-only">${t('student')}</span><span class="m-only">${t('name')}</span></th>
+      ${cols.map(c => `<th data-col="${c.key}" class="sch"><span class="desk-only">${esc(c.label)}<small>/${c.max}</small></span><span class="m-only mlabel">${t('score')} <small>(${c.max})</small></span>${can && c.key !== 'reex' ? `<button class="fill desk-only" data-fill="${c.key}" type="button">${t('fill_max')}</button>` : ''}</th>
+        <th data-col="${c.key}" class="ncol l">${t('comment')}</th>`).join('')}
+      <th class="pa-h">${t('total_pa')}<small>/${st.paMax}</small></th><th class="fin-h">${t('final')}<small>/${st.totalMax}</small></th><th class="st-h"></th></tr></thead><tbody>
+      ${g.rows.map(r => `<tr data-id="${esc(r.student_id)}">
+        <td class="no stk" style="width:44px">${esc(r.number)}</td>
+        <td class="l stk sname" style="left:44px"><b>${esc(r.name)}</b><span>${esc(r.nickname)}</span><em class="m-only mfin"></em></td>
+        ${cols.map(c => `<td data-col="${c.key}"><input class="sc" inputmode="decimal" data-k="${c.key}" data-max="${c.max}" value="${esc(r[c.key])}" ${can ? '' : 'disabled'} aria-label="${esc(r.name)} ${esc(c.label)}"></td>
+          <td data-col="${c.key}" class="ncol"><input class="nt inp" data-k="${c.key}" value="${esc(r.notes[c.key] || '')}" placeholder="–" maxlength="300" ${can ? '' : 'disabled'} aria-label="${t('comment')} ${esc(r.name)}"></td>`).join('')}
+        <td class="pa tot"></td><td class="fin2 tot"></td><td class="st"></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="savebar noprint">
+      <button class="fab m-only" id="mBack" type="button" aria-label="${t('back')}">${ico('back', 22)}</button>
+      <span class="grow" id="gbState">${can ? t('all_saved') : t('read_only')}</span>
+      <button class="fab m-only" id="mTop" type="button" aria-label="${t('top')}"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5l7 9H5z M5 19h14"/></svg></button>
+      ${can ? `<button class="btn pri" id="gbSave" disabled>${t('save')}</button>` : ''}
+    </div>
+    ${can ? `<button class="fab fab-del m-only" id="mClear" type="button" aria-label="${t('clear')}"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>` : ''}`;
+
+  const tbl = $('gb'), rowsEl = [...tbl.querySelectorAll('tbody tr')];
+  const showCol = k => { sel = k; store.sset('iepCol', k); tbl.querySelectorAll('[data-col]').forEach(el => el.classList.toggle('on', el.dataset.col === k)); };
+  showCol(sel);
+  const val = (tr, k) => tr.querySelector(`.sc[data-k="${k}"]`).value.trim();
+  const note = (tr, k) => tr.querySelector(`.nt[data-k="${k}"]`).value.trim();
+  const rowObj = tr => { const o = { notes: {} }; cols.forEach(c => { o[c.key] = val(tr, c.key); o.notes[c.key] = note(tr, c.key); }); return o; };
+  const isDirty = tr => sig(rowObj(tr)) !== orig[tr.dataset.id];
+  const recalc = tr => {
+    let pa = 0, n = 0;
+    st.pa.forEach(p => { const v = val(tr, p.key); if (v !== '') { pa += +v; n++; } });
+    const ex = val(tr, 'exam'), re = val(tr, 'reex'), used = re !== '' ? +re : ex !== '' ? +ex : 0;
+    const fin = (n || ex !== '' || re !== '') ? Math.round((pa + used) * 10) / 10 : '';
+    const failCls = fin !== '' && st.totalMax && fin / st.totalMax < 0.5 ? 'fail' : '';
+    tr.querySelector('.pa').textContent = n ? Math.round(pa * 10) / 10 : '';
+    tr.querySelector('.fin2').innerHTML = `<b class="${failCls}">${fin}</b>`;
+    tr.querySelector('.mfin').textContent = fin === '' ? '' : `${t('final')} ${fin}/${st.totalMax}`;
+    const complete = n === st.pa.length && ex !== '';
+    tr.querySelector('.st').innerHTML = complete ? `<span class="done-i">${ico('check', 18)}</span>` : `<span class="todo-i">${ico('dot', 14)}</span>`;
+    const gr = g.rows.find(r => r.student_id === tr.dataset.id);
+    tr.querySelectorAll('.sc').forEach(i => i.classList.toggle('chg', i.value.trim() !== String(gr[i.dataset.k] ?? '')));
+    tr.querySelectorAll('.nt').forEach(i => i.classList.toggle('chg', i.value.trim() !== String(gr.notes[i.dataset.k] || '')));
+    return complete;
+  };
+  const refresh = () => {
+    const c = rowsEl.filter(recalc).length;
+    document.querySelectorAll('.gbProg').forEach(el => { el.textContent = `${c}/${rowsEl.length} ${t('complete')}`; el.className = 'chip gbProg ' + tone(rowsEl.length ? c / rowsEl.length * 100 : 0); });
+    if (!can) return;
+    const dirty = rowsEl.filter(isDirty).length, bad = tbl.querySelector('.sc.err');
+    $('gbState').textContent = bad ? t('over_max') : dirty ? `${dirty} ${t('unsaved')}` : t('all_saved');
+    $('gbSave').disabled = !dirty || !!bad;
+  };
+  refresh();
+
+  tbl.addEventListener('input', e => {
+    const i = e.target;
+    if (i.classList.contains('sc')) { const v = i.value.trim(); i.classList.toggle('err', v !== '' && (isNaN(v) || +v < 0 || +v > +i.dataset.max)); }
+    if (i.classList.contains('sc') || i.classList.contains('nt')) refresh();
+  });
+  tbl.addEventListener('keydown', e => {
+    const i = e.target; if (!i.classList.contains('sc') && !i.classList.contains('nt')) return;
+    const dir = (e.key === 'Enter' || e.key === 'ArrowDown') ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!dir) return;
+    e.preventDefault();
+    const cls = i.classList.contains('sc') ? '.sc' : '.nt';
+    const tr = i.closest('tr'), next = dir > 0 ? tr.nextElementSibling : tr.previousElementSibling;
+    const n = next?.querySelector(`${cls}[data-k="${i.dataset.k}"]`); if (n) { n.focus(); if (n.select) n.select(); }
+  });
+  tbl.addEventListener('focusin', e => { if (e.target.classList.contains('sc')) e.target.select(); });
+  const fillCol = k => { tbl.querySelectorAll(`.sc[data-k="${k}"]`).forEach(i => { if (i.value.trim() === '') { i.value = i.dataset.max; i.classList.remove('err'); } }); refresh(); };
+  tbl.addEventListener('click', e => { const b = e.target.closest('[data-fill]'); if (b) fillCol(b.dataset.fill); });
+
+  // ---- ปุ่มสำหรับมือถือ ----
+  $('mCol').onchange = e => showCol(e.target.value);
+  $('mCls').onchange = e => go('#input/' + e.target.value);
+  $('mBack').onclick = () => go('#input');
+  $('mTop').onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (!can) return;
+  $('mFill').onclick = () => fillCol(sel);
+  $('mClear').onclick = () => {
+    const c = cols.find(x => x.key === sel);
+    const m = modal(`<h2>${t('clear_col_q')}</h2><p class="muted">${esc(c.label)} · ${esc(classId)} — ${t('clear_col_msg')}</p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" data-a="no">${t('stay')}</button><button class="btn pri" data-a="yes">${t('clear')}</button></div>`);
+    m.onclick = e => {
+      const a = e.target.dataset.a; if (!a) return; m.hidden = true;
+      if (a === 'yes') { tbl.querySelectorAll(`[data-k="${sel}"]`).forEach(i => { i.value = ''; i.classList.remove('err'); }); refresh(); }
+    };
+  };
+  const save = async () => {
+    const changed = rowsEl.filter(isDirty);
+    if (!changed.length) return true;
+    if (tbl.querySelector('.sc.err')) { toast(t('over_max'), 'bad'); return false; }
+    const rows = changed.map(tr => ({ student_id: tr.dataset.id, ...rowObj(tr) }));
+    $('gbSave').disabled = true; $('gbSave').textContent = t('loading');
+    try {
+      const r = await api('saveScores', { term_id: term, class_id: classId, subject_id: subjectId, rows });
+      changed.forEach(tr => { const o = rowObj(tr), gr = g.rows.find(x => x.student_id === tr.dataset.id); cols.forEach(c => gr[c.key] = o[c.key]); gr.notes = o.notes; orig[tr.dataset.id] = sig(gr); });
+      toast(`${t('saved')} ${r.saved} ${t('students_n')}`); return true;
+    } catch (err) { toast(err.message, 'bad'); return false; }
+    finally { $('gbSave').textContent = t('save'); refresh(); }
+  };
+  $('gbSave').onclick = save;
+  DIRTY = { count: () => rowsEl.filter(isDirty).length, save };
+}
+
+// ================= ดูคะแนน =================
+async function view(classId, mode) {
+  classId = classId || VIEW_CLASSES()[0]?.class_id; mode = mode || 'detailed';
+  if (!classId) { M().innerHTML = noAccess(); return; }
+  const sems = [...new Set(META.terms.map(x => String(x.semester)))];
+  const curSem = String((META.terms.find(x => x.term_id === TERM) || {}).semester || sems[0]);
+  const ctrl = `<div class="toolbar noprint">
+    <select class="sel" id="vCls">${VIEW_CLASSES().map(c => `<option ${c.class_id === classId ? 'selected' : ''}>${esc(c.class_id)}</option>`).join('')}</select>
+    <div class="seg" id="vMode">${['detailed', 'compact', 'semester'].map(m => `<button class="${m === mode ? 'on' : ''}" data-m="${m}">${t(m)}</button>`).join('')}</div>
+    <span style="flex:1"></span><button class="btn" onclick="print()">${ico('reports', 18)} ${t('print')}</button></div>`;
+  const wire = () => {
+    $('vCls').onchange = e => go(`#view/${e.target.value}/${mode}`);
+    $('vMode').onclick = e => { const m = e.target.dataset.m; if (m) go(`#view/${classId}/${m}`); };
+  };
+  const pf = (v, max) => v !== '' && max && v / max < 0.5 ? 'fail' : '';
+  if (mode === 'semester') {
+    const d = await api('viewSemester', { class_id: classId, semester: curSem });
+    M().innerHTML = ctrl + `<p class="muted">${t('sem')} ${esc(curSem)} = ${d.terms.join(' + ')} (100)</p><div class="tw"><table class="t">
+      <thead><tr><th class="stk">#</th><th class="l stk" style="left:40px">${t('student')}</th>${d.subjects.map(s => `<th colspan="${d.terms.length + 2}">${esc(s.subject_id)}</th>`).join('')}</tr>
+      <tr><th class="stk" style="top:41px"></th><th class="stk" style="top:41px;left:40px"></th>${d.subjects.map(() => d.terms.map(x => `<th style="top:41px">${x}</th>`).join('') + `<th style="top:41px">${t('total')}</th><th style="top:41px">${t('grade')}</th>`).join('')}</tr></thead><tbody>
+      ${d.rows.map(r => `<tr><td class="stk">${esc(r.number)}</td><td class="l stk" style="left:40px">${esc(r.name)}</td>${d.subjects.map(s => { const x = r.scores[s.subject_id];
+        return x.parts.map(p => `<td class="muted">${p}</td>`).join('') + `<td class="${pf(x.total, 100)}"><b>${x.total}</b></td><td>${x.grade ? `<span class="chip ${+x.grade >= 3 ? 'ok' : +x.grade >= 1 ? '' : 'bad'}">${x.grade}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return wire();
+  }
+  const d = await api('viewClass', { class_id: classId, term_id: TERM });
+  if (mode === 'compact') {
+    M().innerHTML = ctrl + `<div class="tw"><table class="t"><thead><tr><th class="stk">#</th><th class="l stk" style="left:40px">${t('student')}</th>${d.subjects.map(s => `<th>${esc(s.subject_id)}<small>/${s.structure.totalMax}</small></th>`).join('')}</tr></thead><tbody>
+      ${(d.subjects[0]?.rows || []).map((r, i) => `<tr><td class="stk">${esc(r.number)}</td><td class="l stk" style="left:40px">${esc(r.name)}</td>${d.subjects.map(s => { const v = s.rows[i].final; return `<td class="${pf(v, s.structure.totalMax)}">${v}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return wire();
+  }
+  M().innerHTML = ctrl + d.subjects.map(s => { const st = s.structure;
+    return `<div class="card" style="margin-bottom:16px;padding:0;overflow:hidden"><h2 style="padding:16px 20px 0">${esc(s.name)}</h2><div style="overflow:auto"><table class="t">
+      <thead><tr><th>#</th><th class="l">${t('student')}</th>${st.pa.map(p => `<th title="${esc(p.code)}">${esc(p.name || p.code)}<small>/${p.max}</small></th>`).join('')}<th>${t('total_pa')}<small>/${st.paMax}</small></th><th>${t('exam')}<small>/${st.examMax}</small></th><th>${t('reex')}</th><th>${t('final')}<small>/${st.totalMax}</small></th></tr></thead><tbody>
+      ${s.rows.map(r => `<tr><td>${esc(r.number)}</td><td class="l">${esc(r.name)}</td>${st.pa.map(p => `<td>${r[p.key]}</td>`).join('')}<td>${r.pa_total}</td><td>${r.exam}</td><td>${r.reex}</td><td class="${pf(r.final, st.totalMax)}"><b>${r.final}</b></td></tr>`).join('')}</tbody></table></div></div>`; }).join('');
+  wire();
+}
+
+// ================= ความครบถ้วน =================
+async function completion() {
+  const d = await api('completion', { term_id: TERM });
+  const cells = d.rows.flatMap(r => d.subjects.map(s => r.cells[s]).filter(v => v !== null));
+  const full = cells.filter(v => v >= 100).length, avg = cells.length ? Math.round(cells.reduce((a, b) => a + b, 0) / cells.length) : 0;
+  M().innerHTML = `<div class="grid stats" style="margin-bottom:16px">
+      <div class="card stat"><span class="k">${t('overall')} · ${esc(TERM)}</span><span class="v">${avg}<small>%</small></span><div class="bar ${tone(avg)}"><i style="width:${avg}%"></i></div></div>
+      <div class="card stat"><span class="k">${t('cells_done')}</span><span class="v">${full}<small>/${cells.length}</small></span></div></div>
+    <div class="toolbar"><div class="legend"><span><i class="c0"></i>${t('legend_0')}</span><span><i class="cmid"></i>${t('legend_mid')}</span><span><i class="c100"></i>${t('legend_100')}</span></div></div>
+    <div class="tw"><table class="t hm"><thead><tr><th class="l stk">${t('class')}</th>${d.subjects.map(s => `<th>${esc(s)}</th>`).join('')}</tr></thead><tbody>
+    ${d.rows.map(r => `<tr><td class="l stk"><b>${esc(r.class_id)}</b></td>${d.subjects.map(s => { const p = r.cells[s];
+      return p === null ? '<td class="muted">–</td>' : canView(r.class_id) ? `<td class="c"><a class="cell ${heat(p)}" href="#view/${esc(r.class_id)}/detailed" title="${esc(r.class_id)} ${esc(s)}">${p}%</a></td>` : `<td class="c"><span class="cell ${heat(p)}" title="${esc(r.class_id)} ${esc(s)}">${p}%</span></td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ================= ไม่ผ่านเกณฑ์ =================
+async function failed(cls) {
+  const d = await api('failed', { term_id: TERM });
+  const classes = [...new Set(d.map(r => r.class_id))];
+  const rows = cls ? d.filter(r => r.class_id === cls) : d;
+  M().innerHTML = `<div class="toolbar"><select class="sel" id="fCls"><option value="">${t('all')} (${d.length})</option>${classes.map(c => `<option ${c === cls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <span class="chip bad">${rows.length} ${t('failed_n')}</span></div>
+    <div class="tw"><table class="t"><thead><tr><th class="l">${t('class')}</th><th class="l">${t('subject')}</th><th>#</th><th class="l">${t('student')}</th><th>${t('score')}</th><th>%</th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td class="l"><b>${esc(r.class_id)}</b></td><td class="l">${esc(subjName(r.subject_id))}</td><td>${esc(r.number)}</td><td class="l">${esc(r.name)}</td><td class="fail">${r.final}/${r.max}</td><td><span class="chip bad">${r.percent}%</span></td></tr>`).join('') || `<tr><td colspan="6" class="empty">${t('none')}</td></tr>`}</tbody></table></div>`;
+  $('fCls').onchange = e => go('#failed' + (e.target.value ? '/' + e.target.value : ''));
+}
+
+// ================= สมุดพก =================
+async function greenbook(semester, classId, subjectId) {
+  const sems = [...new Set(META.terms.map(x => String(x.semester)))];
+  semester = semester || sems[0]; classId = classId || VIEW_CLASSES()[0]?.class_id;
+  if (!classId) { M().innerHTML = noAccess(); return; }
+  const subs = META.classSubjects.filter(x => x.class_id === classId).map(x => x.subject_id);
+  subjectId = subs.includes(subjectId) ? subjectId : subs[0];
+  M().innerHTML = `<div class="toolbar noprint">
+      <div class="seg" id="gSem">${sems.map(s => `<button class="${s === semester ? 'on' : ''}" data-s="${s}">${t('sem')} ${s}</button>`).join('')}</div>
+      <select class="sel" id="gCls">${VIEW_CLASSES().map(c => `<option ${c.class_id === classId ? 'selected' : ''}>${esc(c.class_id)}</option>`).join('')}</select>
+      <select class="sel" id="gSub">${subs.map(s => `<option value="${esc(s)}" ${s === subjectId ? 'selected' : ''}>${esc(subjName(s))}</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn" id="gCopy">${t('copy')}</button><button class="btn" onclick="print()">${t('print')}</button></div><div id="gBody"><div class="empty">${t('loading')}</div></div>`;
+  const nav = (s, c, j) => go(`#greenbook/${s}/${c}/${j || ''}`);
+  $('gSem').onclick = e => e.target.dataset.s && nav(e.target.dataset.s, classId, subjectId);
+  $('gCls').onchange = e => nav(semester, e.target.value, subjectId);
+  $('gSub').onchange = e => nav(semester, classId, e.target.value);
+  if (!subjectId) { $('gBody').innerHTML = `<div class="empty">${t('none')}</div>`; return; }
+  const d = await api('greenbook', { semester, class_id: classId, subject_id: subjectId });
+  $('gBody').innerHTML = `<div class="card" style="padding:0;overflow:hidden"><h2 style="padding:16px 20px 0">${esc(classId)} · ${esc(subjName(subjectId))} · ${t('sem')} ${esc(semester)}</h2>
+    <div style="overflow:auto"><table class="t" id="gbk"><thead><tr><th>#</th><th class="l">${t('student')}</th>${d.terms.map(x => `<th>${x}<small>/50</small></th>`).join('')}<th>${t('total')}<small>/100</small></th><th>${t('grade')}</th></tr></thead><tbody>
+    ${d.rows.map(r => `<tr><td>${esc(r.number)}</td><td class="l">${esc(r.name)}</td>${r.parts.map(p => `<td>${p}</td>`).join('')}<td class="${r.total !== '' && r.total < 50 ? 'fail' : ''}"><b>${r.total}</b></td><td>${r.grade}</td></tr>`).join('')}</tbody></table></div></div>`;
+  $('gCopy').onclick = () => {
+    const text = [...$('gbk').rows].map(r => [...r.cells].map(c => c.innerText.replace(/\n.*/, '')).join('\t')).join('\n');
+    navigator.clipboard.writeText(text).then(() => toast(t('copied'))).catch(() => {});
+  };
+}
+
+// ================= หัวข้อสอบ =================
+async function topics(subjectId, level) {
+  if (subjectId && level) {
+    const x = await api('getTopic', { term_id: TERM, subject_id: subjectId, level });
+    M().innerHTML = pageHead(`${backLink('#topics')} &nbsp;${esc(subjName(subjectId))} · ${esc(level)}`, `<span class="chip">${esc(TERM)}</span>`) +
+      `<div class="card"><textarea class="inp" id="tp" rows="10" placeholder="${t('topics_ph')}">${esc(x.topics)}</textarea>
+      <div class="toolbar" style="margin:14px 0 0"><span class="muted">${t('attach')}:</span>
+        <span id="tpFile">${x.file_url ? `<a href="${esc(x.file_url)}" target="_blank" rel="noopener">${t('open_file')}</a>` : '–'}</span>
+        <input type="file" id="tpUp" class="small"><span style="flex:1"></span><button class="btn pri" id="tpSave">${t('save')}</button></div></div>`;
+    $('tpSave').onclick = async () => {
+      const b = $('tpSave'); b.disabled = true;
+      try {
+        const p = { term_id: TERM, subject_id: subjectId, level, topics: $('tp').value };
+        const f = $('tpUp').files[0]; if (f) p.file_url = (await uploadToDrive(f, 'ExamTopics', `${TERM}_${subjectId}_${level}_${f.name}`)).url;
+        await api('saveTopic', p); toast(t('saved'));
+      } catch (err) { toast(err.message, 'bad'); } finally { b.disabled = false; }
+    };
+    return;
+  }
+  const d = await api('topicsGrid', { term_id: TERM });
+  const all = d.subjects.flatMap(s => d.levels.map(l => s.cells[l])), n = all.filter(Boolean).length;
+  M().innerHTML = `<div class="toolbar"><span class="chip ${tone(all.length ? n / all.length * 100 : 0)}">${n}/${all.length}</span><span class="muted small">${t('topics_hint')}</span></div>
+    <div class="tw"><table class="t hm"><thead><tr><th class="l stk">${t('subject')}</th>${d.levels.map(l => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>
+    ${d.subjects.map(s => `<tr><td class="l stk"><b>${esc(s.name)}</b></td>${d.levels.map(l => `<td class="c"><a class="cell ${s.cells[l] ? 'c100' : ''}" style="${s.cells[l] ? '' : 'background:var(--soft);color:var(--muted)'}" href="#topics/${esc(s.subject_id)}/${esc(l)}">${s.cells[l] ? ico('check', 16) : esc(l)}</a></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+// ================= ความเห็นครู =================
+async function comments(classId) {
+  if (classId) {
+    const d = await api('getComments', { term_id: TERM, class_id: classId });
+    const orig = {}; d.rows.forEach(r => orig[r.student_id] = r.comment);
+    M().innerHTML = pageHead(`${backLink('#comments')} &nbsp;${esc(classId)}`, `<span class="chip">${esc(TERM)}</span><span class="chip ${d.canEdit ? 'ok' : 'warn'}">${d.canEdit ? t('editable') : t('read_only')}</span><span class="chip" id="cmProg"></span><button class="btn noprint" onclick="print()">${t('print')}</button>`) +
+      `<div class="card" id="cm">${d.rows.map(r => `<div class="cm-row" data-id="${esc(r.student_id)}"><div><b>${esc(r.number)}. ${esc(r.name)}</b><div class="small muted">${esc(r.nickname)}</div></div>
+        <div><textarea class="inp" rows="2" maxlength="1000" ${d.canEdit ? '' : 'disabled'}>${esc(r.comment)}</textarea><div class="small muted cc" style="text-align:right"></div></div></div>`).join('')}</div>
+      ${d.canEdit ? `<div class="savebar noprint"><span class="grow" id="cmState"></span><button class="btn pri" id="cmSave" disabled>${t('save')}</button></div>` : ''}`;
+    const rows = [...document.querySelectorAll('#cm .cm-row')];
+    const dirtyRows = () => rows.filter(r => r.querySelector('textarea').value !== orig[r.dataset.id]);
+    const refresh = () => {
+      rows.forEach(r => r.querySelector('.cc').textContent = `${r.querySelector('textarea').value.length} ${t('chars')}`);
+      const done = rows.filter(r => r.querySelector('textarea').value.trim()).length;
+      $('cmProg').textContent = `${done}/${rows.length}`; $('cmProg').className = 'chip ' + tone(done / Math.max(rows.length, 1) * 100);
+      if (!d.canEdit) return; const n = dirtyRows().length;
+      $('cmState').textContent = n ? `${n} ${t('unsaved')}` : t('all_saved'); $('cmSave').disabled = !n;
+    };
+    refresh(); $('cm').addEventListener('input', refresh);
+    if (!d.canEdit) return;
+    const save = async () => {
+      const ch = dirtyRows(); if (!ch.length) return true;
+      try {
+        const r = await api('saveComments', { term_id: TERM, class_id: classId, rows: ch.map(x => ({ student_id: x.dataset.id, comment: x.querySelector('textarea').value })) });
+        ch.forEach(x => orig[x.dataset.id] = x.querySelector('textarea').value); toast(`${t('saved')} ${r.saved}`); refresh(); return true;
+      } catch (err) { toast(err.message, 'bad'); return false; }
+    };
+    $('cmSave').onclick = save;
+    DIRTY = { count: () => dirtyRows().length, save };
+    return;
+  }
+  const d = await api('commentsGrid');
+  M().innerHTML = `<p class="muted small">${t('comments_hint')}</p><div class="tiles">${d.rows.filter(r => canView(r.class_id)).map(r => { const c = r.cells[TERM] || { done: 0, total: 0 }; const p = c.total ? Math.round(c.done / c.total * 100) : 0;
+    return `<a class="tile" href="#comments/${esc(r.class_id)}"><b>${esc(r.class_id)}</b><div class="bar ${tone(p)}" style="margin:10px 0 4px"><i style="width:${p}%"></i></div><div class="small muted">${c.done}/${c.total}</div></a>`; }).join('')}</div>`;
+}
+
+// ================= ไฟล์ =================
+async function files() {
+  const list = await api('files');
+  M().innerHTML = `<div class="card" style="margin-bottom:16px"><div class="toolbar" style="margin:0">
+      <input class="inp" id="fTitle" placeholder="${t('title_ph')}" style="flex:1;min-width:200px">
+      <select class="sel" id="fCat"><option>LessonPlans</option><option>Templates</option><option>ExamTopics</option><option>Other</option></select>
+      <input type="file" id="fUp"><button class="btn pri" id="fBtn">${ico('upload', 18)} ${t('upload')}</button></div></div>
+    <div class="tw"><table class="t"><thead><tr><th class="l">${t('title_ph')}</th><th>Category</th><th>${t('uploaded_by')}</th><th>Date</th></tr></thead><tbody>
+    ${list.map(f => `<tr><td class="l"><a href="${esc(f.url)}" target="_blank" rel="noopener">${ico('files', 16)} ${esc(f.title)}</a></td><td><span class="chip">${esc(f.category)}</span></td><td>${esc(f.owner)}</td><td class="muted">${esc(f.uploaded_at)}</td></tr>`).join('') || `<tr><td colspan="4" class="empty">${t('none')}</td></tr>`}</tbody></table></div>`;
+  $('fBtn').onclick = async () => {
+    const f = $('fUp').files[0]; if (!f) { toast(t('choose_file'), 'bad'); return; }
+    $('fBtn').disabled = true;
+    try { await uploadToDrive(f, $('fCat').value, f.name, $('fTitle').value); toast(t('saved')); route(); }
+    catch (err) { toast(err.message, 'bad'); $('fBtn').disabled = false; }
+  };
+}
+function uploadToDrive(file, category, filename, title) {
+  if (file.size > 20 * 1024 * 1024) return Promise.reject(new Error('> 20 MB'));
+  return new Promise((resolve, reject) => {
+    const rd = new FileReader();
+    rd.onload = () => api('uploadFile', { filename, title: title || filename, category, mimeType: file.type, base64: String(rd.result).split(',')[1] }).then(resolve, reject);
+    rd.onerror = reject; rd.readAsDataURL(file);
+  });
+}
+
+// ================= ใบแจ้งผล =================
+async function reports(classId) {
+  if (!classId) {
+    M().innerHTML = `<p class="muted">${t('pick_class')} · ${esc(termName(TERM))}</p><div class="tiles">${VIEW_CLASSES().map(c => `<a class="tile" href="#reports/${esc(c.class_id)}">${ico('reports', 18)}<b>${esc(c.class_id)}</b></a>`).join('')}</div>`;
+    if (!VIEW_CLASSES().length) M().innerHTML = noAccess();
+    return;
+  }
+  const d = await api('reportCards', { term_id: TERM, class_id: classId }), h = d.header;
+  M().innerHTML = `<div class="toolbar noprint">${backLink('#reports')}<span class="chip">${esc(classId)} · ${d.cards.length} ${t('students_n')}</span><span style="flex:1"></span><button class="btn pri" onclick="print()">${ico('reports', 18)} ${t('print')}</button></div>` +
+    d.cards.map(c => `<div class="card rc"><div class="rc-h"><b>${esc(h.school)}</b><div>${esc(h.program)}</div><h2 style="margin-top:8px">${t('eval')}</h2><div class="muted">${esc(h.term)} · ${t('year')} ${esc(h.year)}</div></div>
+      <p><b>${esc(c.name)}</b> &nbsp;·&nbsp; ${t('class')} ${esc(c.class_id)} &nbsp;·&nbsp; ${t('no')} ${esc(c.number)}</p>
+      <table class="t" style="border:1px solid var(--line);border-radius:10px"><thead><tr><th class="l">${t('subject')}</th><th>${t('full_score')}</th><th>${t('score')}</th></tr></thead><tbody>
+      ${c.subjects.map(s => `<tr><td class="l">${esc(s.name)}</td><td>${s.max}</td><td class="${s.final !== '' && s.final / s.max < 0.5 ? 'fail' : ''}"><b>${s.final}</b></td></tr>`).join('')}</tbody></table>
+      <p><b>${t('comment')}:</b> ${esc(c.comment) || '<span class="muted">–</span>'}</p>
+      <div class="sign">${h.signees.map(s => `<div>____________________<br>${esc(s[0])}<br><span class="muted">${esc(s[1])}</span></div>`).join('')}</div></div>`).join('');
+}
+
+// ---------- เริ่ม ----------
+applyLang();
+if (TOKEN) start().catch(showLogin); else showLogin();
+}
+</script>
+</body>
+</html>
