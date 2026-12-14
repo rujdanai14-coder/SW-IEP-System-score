@@ -293,6 +293,8 @@ table.sg{width:auto;min-width:100%;font-size:14px}
 .scf{height:30px;border:1px solid var(--line);border-radius:6px;text-align:center;font-variant-numeric:tabular-nums;font-size:14px}
 .scf:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px #fed7c3}.scf.low{color:var(--bad);font-weight:600}.scf.err{background:var(--bad-t);border-color:var(--bad);color:var(--bad)}.scf.chg{background:#fff7ed}
 .sc2.low:not(:focus){cursor:pointer;text-decoration:underline dotted}
+.mk{display:none}.sc-w.hx .sc2{display:none}.sc-w.hx .scf{display:inline-block;width:44px;border-color:transparent;background:transparent;cursor:pointer}
+.sc-w.hx .scf:focus{border-color:var(--brand);background:#fff}.sc-w.hx .mk{display:inline;color:#1d4ed8;font-size:12px;font-weight:700;cursor:help}
 .ib{width:16px;height:16px;border:0;border-radius:50%;background:none;color:#c0c5cf;font:italic 600 11px/16px Georgia,serif;cursor:pointer;padding:0}
 .ib:hover{background:var(--soft);color:var(--ink)}.ib.has{background:var(--brand);color:#fff}
 .sg td.ttot{font-weight:600;min-width:64px;background:#f6f4fb}
@@ -341,7 +343,7 @@ const I18N = {
     comments_hint:'ครูประจำชั้นเขียนได้เฉพาะห้องของตัวเอง', chars:'ตัวอักษร',
     upload:'อัปโหลด', title_ph:'ชื่อไฟล์ / หัวข้อ', choose_file:'เลือกไฟล์ก่อน', uploaded_by:'โดย',
     total:'รวม', girls:'หญิง', boys:'ชาย', inactive:'พักการเรียน', homeroom:'ครูประจำชั้น', name:'ชื่อ', nickname:'ชื่อเล่น',
-    fix_hist:'คะแนนก่อนแก้', below_pass:'ไม่ถึงเกณฑ์ คลิกที่ช่องเพื่อใส่คะแนนแก้ (ระบบเก็บคะแนนเดิมไว้)', pass_mark:'เกณฑ์ผ่าน', fix_score:'คะแนนแก้', fix_how:'ช่องซ้าย = คะแนนเดิม · ตัวเลขสีน้ำเงิน = เกณฑ์ผ่าน · ช่องขวา = คะแนนแก้', code:'รหัส', pa_of:'คะแนนเก็บ', avg:'เฉลี่ย', fill_all_hint:'ใส่ค่าแล้วกด Enter เพื่อเติมช่องที่ยังว่างทั้งคอลัมน์', filled:'เติมแล้ว', sem_hint:'ชี้หรือคลิกช่องเพื่อดูชื่อนักเรียนและหัวข้อ · Enter/Tab/↓ ไปคนถัดไป (Tab สุดคอลัมน์แล้วไปหัวข้อถัดไป) · ←/→ เลื่อนหัวข้อ · คลิกคะแนนสีแดง (ไม่ถึงเกณฑ์) เพื่อใส่คะแนนแก้ · ปุ่ม i = ความเห็นรายช่อง · ช่องใต้หัวคอลัมน์ = เติมคะแนนทั้งคอลัมน์ (กด Enter)', topics_title:'หัวข้อสอบ', level:'ระดับชั้น', pick_level:'เลือกระดับชั้น แล้วเลือกวิชาเพื่อพิมพ์หัวข้อสอบ', pick_subject:'เลือกวิชา', sent:'ส่งแล้ว', not_sent:'ยังไม่ส่ง', unsaved_1:'ยังไม่บันทึก', pick_item:'หัวข้อคะแนน', g_apps:'เว็บอื่นของโรงเรียน', submit_site:'เว็บส่งงานครู', clear_col_q:'ลบคะแนนหัวข้อนี้ทั้งห้อง?', clear_col_msg:'คะแนนและความเห็นของหัวข้อนี้จะถูกล้าง (ยังไม่บันทึกจนกว่าจะกดบันทึก)', clear:'ลบ', no_view_access:'ยังไม่มีห้องที่คุณสอนหรือเป็นครูประจำชั้น ติดต่อแอดมิน', top:'ขึ้นบนสุด', full_score:'คะแนนเต็ม', comment:'ความเห็น', pick_class:'เลือกห้อง', eval:'ผลการประเมิน', year:'ปีการศึกษา', no:'เลขที่'
+    fix_hist:'คะแนนก่อนแก้', below_pass:'ไม่ถึงเกณฑ์ คลิกที่ช่องเพื่อใส่คะแนนแก้ (ระบบเก็บคะแนนเดิมไว้)', pass_mark:'เกณฑ์ผ่าน', fixed_click:'คะแนนนี้แก้แล้ว คลิกเพื่อดูหรือแก้คะแนนเดิม', fix_score:'คะแนนแก้', fix_how:'ช่องซ้าย = คะแนนเดิม · ตัวเลขสีน้ำเงิน = เกณฑ์ผ่าน · ช่องขวา = คะแนนแก้', code:'รหัส', pa_of:'คะแนนเก็บ', avg:'เฉลี่ย', fill_all_hint:'ใส่ค่าแล้วกด Enter เพื่อเติมช่องที่ยังว่างทั้งคอลัมน์', filled:'เติมแล้ว', sem_hint:'ชี้หรือคลิกช่องเพื่อดูชื่อนักเรียนและหัวข้อ · Enter/Tab/↓ ไปคนถัดไป (Tab สุดคอลัมน์แล้วไปหัวข้อถัดไป) · ←/→ เลื่อนหัวข้อ · คลิกคะแนนสีแดง (ไม่ถึงเกณฑ์) เพื่อใส่คะแนนแก้ · ปุ่ม i = ความเห็นรายช่อง · ช่องใต้หัวคอลัมน์ = เติมคะแนนทั้งคอลัมน์ (กด Enter)', topics_title:'หัวข้อสอบ', level:'ระดับชั้น', pick_level:'เลือกระดับชั้น แล้วเลือกวิชาเพื่อพิมพ์หัวข้อสอบ', pick_subject:'เลือกวิชา', sent:'ส่งแล้ว', not_sent:'ยังไม่ส่ง', unsaved_1:'ยังไม่บันทึก', pick_item:'หัวข้อคะแนน', g_apps:'เว็บอื่นของโรงเรียน', submit_site:'เว็บส่งงานครู', clear_col_q:'ลบคะแนนหัวข้อนี้ทั้งห้อง?', clear_col_msg:'คะแนนและความเห็นของหัวข้อนี้จะถูกล้าง (ยังไม่บันทึกจนกว่าจะกดบันทึก)', clear:'ลบ', no_view_access:'ยังไม่มีห้องที่คุณสอนหรือเป็นครูประจำชั้น ติดต่อแอดมิน', top:'ขึ้นบนสุด', full_score:'คะแนนเต็ม', comment:'ความเห็น', pick_class:'เลือกห้อง', eval:'ผลการประเมิน', year:'ปีการศึกษา', no:'เลขที่'
   },
   en: {
     login_hero:'Score Management', login_hero_sub:'Enter scores, track completion and print report cards in one place.',
@@ -364,7 +366,7 @@ const I18N = {
     comments_hint:'Homeroom teachers can edit their own class only', chars:'characters',
     upload:'Upload', title_ph:'File title', choose_file:'Choose a file first', uploaded_by:'by',
     total:'Total', girls:'Girls', boys:'Boys', inactive:'Inactive', homeroom:'Homeroom', name:'Name', nickname:'Nickname',
-    fix_hist:'Before re-assessment', below_pass:'Below pass mark: click the cell to enter a re-assessment score (the old one is kept)', pass_mark:'Pass mark', fix_score:'Re-assessed', fix_how:'Left box = original score · blue number = pass mark · right box = re-assessed score', code:'ID', pa_of:'Coursework', avg:'Average', fill_all_hint:'Type a value and press Enter to fill empty cells in this column', filled:'Filled', sem_hint:'Point at or click a cell to see the student and item · Enter/Tab/↓ next student (Tab wraps to the next item) · ←/→ next item · click a red (below pass) score to enter a re-assessment · i = cell comment · box under each header = fill the column (press Enter)', topics_title:'Exam Topics', level:'Level', pick_level:'Choose a level, then a subject to type its exam topics', pick_subject:'Choose a subject', sent:'Sent', not_sent:'Not sent', unsaved_1:'Not saved', pick_item:'Score item', g_apps:'School apps', submit_site:'Work submission', clear_col_q:'Clear this item for the whole class?', clear_col_msg:'Scores and comments for this item will be cleared (not saved until you press Save)', clear:'Clear', no_view_access:'You have no classes assigned (teaching or homeroom). Please contact the admin.', top:'Back to top', full_score:'Full score', comment:'Comment', pick_class:'Choose a class', eval:'Evaluation Results', year:'Academic Year', no:'No.'
+    fix_hist:'Before re-assessment', below_pass:'Below pass mark: click the cell to enter a re-assessment score (the old one is kept)', pass_mark:'Pass mark', fixed_click:'Re-assessed score: click to see or change the original', fix_score:'Re-assessed', fix_how:'Left box = original score · blue number = pass mark · right box = re-assessed score', code:'ID', pa_of:'Coursework', avg:'Average', fill_all_hint:'Type a value and press Enter to fill empty cells in this column', filled:'Filled', sem_hint:'Point at or click a cell to see the student and item · Enter/Tab/↓ next student (Tab wraps to the next item) · ←/→ next item · click a red (below pass) score to enter a re-assessment · i = cell comment · box under each header = fill the column (press Enter)', topics_title:'Exam Topics', level:'Level', pick_level:'Choose a level, then a subject to type its exam topics', pick_subject:'Choose a subject', sent:'Sent', not_sent:'Not sent', unsaved_1:'Not saved', pick_item:'Score item', g_apps:'School apps', submit_site:'Work submission', clear_col_q:'Clear this item for the whole class?', clear_col_msg:'Scores and comments for this item will be cleared (not saved until you press Save)', clear:'Clear', no_view_access:'You have no classes assigned (teaching or homeroom). Please contact the admin.', top:'Back to top', full_score:'Full score', comment:'Comment', pick_class:'Choose a class', eval:'Evaluation Results', year:'Academic Year', no:'No.'
   }
 };
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -616,8 +618,8 @@ async function gradebookSem(classId, subjectId) {
     // ประวัติ h_ = "คะแนนรอบก่อน ๆ,คะแนนเดิม" → ช่องซ้ายแสดงคะแนนเดิม ช่องขวาแสดงคะแนนแก้ (= ค่าที่ใช้คิดคะแนน)
     const hs = String(nn['h_' + c.key] || '').split(',').filter(x => x !== ''), orig = hs.length ? hs.pop() : v, fix = hs.length || nn['h_' + c.key] ? v : '';
     const dis = p.can ? '' : 'disabled', at = `data-t="${esc(p.term)}" data-k="${c.key}" data-max="${c.max}"`;
-    return `<td class="sc-td ${c.kind}"><div class="sc-w ${fix !== '' ? 'fx' : ''}"><input class="sc2" ${at} data-ho="${esc(hs.join(','))}" inputmode="decimal" value="${esc(orig)}" data-o="${esc(orig)}" ${dis} aria-label="${esc(r.name)} ${esc(c.name)}">`
-      + `<span class="pm" title="${t('pass_mark')}">,${passOf(c.max)},</span><input class="scf" ${at} inputmode="decimal" value="${esc(fix)}" data-o="${esc(fix)}" ${dis} tabindex="-1" aria-label="${t('fix_score')} ${esc(r.name)} ${esc(c.name)}">`
+    return `<td class="sc-td ${c.kind}"><div class="sc-w ${fix !== '' ? 'hx' : ''}"><input class="sc2" ${at} data-ho="${esc(hs.join(','))}" inputmode="decimal" value="${esc(orig)}" data-o="${esc(orig)}" ${dis} aria-label="${esc(r.name)} ${esc(c.name)}">`
+      + `<span class="pm" title="${t('pass_mark')}">,${passOf(c.max)},</span><input class="scf" ${at} inputmode="decimal" value="${esc(fix)}" data-o="${esc(fix)}" ${dis} tabindex="-1" aria-label="${t('fix_score')} ${esc(r.name)} ${esc(c.name)}"><span class="mk" title="${t('fixed_click')}">↺</span>`
       + `<button type="button" class="ib ${nt ? 'has' : ''}" data-note data-t="${esc(p.term)}" data-k="${c.key}" data-n="${esc(nt)}" data-o="${esc(nt)}" title="${t('comment')}" tabindex="-1">i</button></div></td>`;
   };
   M().innerHTML = `
@@ -668,8 +670,8 @@ async function gradebookSem(classId, subjectId) {
   const markOne = (i, v) => { const bad = v !== '' && (isNaN(v) || +v < 0 || +v > +i.dataset.max);
     i.classList.toggle('err', bad); i.classList.toggle('low', !bad && isLow(v, i.dataset.max)); i.classList.toggle('chg', v !== i.dataset.o); };
   const markErr = i => { i = base(i); markOne(i, i.value.trim()); const f = fx(i); markOne(f, f.value.trim()); };
-  const openFix = i => { const w = i.parentNode; if (w.classList.contains('fx')) return; w.classList.add('fx'); fx(i).focus(); };
-  const closeFix = i => { const w = i.parentNode; if (fx(i).value.trim() === '' && fx(i).dataset.o === '') w.classList.remove('fx'); };
+  const openFix = i => { const w = i.parentNode; if (w.classList.contains('fx')) return; w.classList.remove('hx'); w.classList.add('fx'); fx(i).focus(); };
+  const closeFix = i => { const w = i.parentNode; w.classList.remove('fx'); w.classList.toggle('hx', fx(i).value.trim() !== ''); };   // แก้แล้ว → แสดงเฉพาะคะแนนแก้ (คลิกเพื่อดูคะแนนเดิม)
   const dirtyOf = (tr, p) => p.cols.some(c => { const i = inp(tr, p.term, c.key), nb = noteBtn(tr, p.term, c.key);
     return i.value.trim() !== i.dataset.o || fx(i).value.trim() !== fx(i).dataset.o || nb.dataset.n !== nb.dataset.o; });
   const refresh = () => {
@@ -701,9 +703,10 @@ async function gradebookSem(classId, subjectId) {
     if (!i || !(i.classList.contains('sc2') || i.classList.contains('scf'))) { tip.hidden = true; return; }
     i = base(i);
     const tr = i.closest('tr'), p = parts.find(x => x.term === i.dataset.t), c = p.cols.find(x => x.key === i.dataset.k);
-    const nh = newHist(i), open = i.parentNode.classList.contains('fx');
+    const nh = newHist(i), open = i.parentNode.classList.contains('fx'), shut = i.parentNode.classList.contains('hx');
     tip.innerHTML = `<b>${esc(tr.querySelector('.sg-nm b').textContent)}</b><br>${esc(p.term)} · ${esc(c.kind === 'pa' ? c.code + ' ' + c.name : c.name)} (${c.max}) · ${t('pass_mark')} ${passOf(c.max)}`
       + (open ? `<br><span class="fail">${t('fix_how')}</span>` + (nh ? `<br>${t('fix_hist')}: ${esc(nh)}` : '')
+        : shut ? `<br><span class="fail">${t('fix_hist')}: ${esc(nh)}</span><br>${t('fixed_click')}`
         : (isLow(i.value.trim(), c.max) && i.value.trim() === i.dataset.o ? `<br><span class="fail">${t('below_pass')}</span>` : ''));
     const b = i.getBoundingClientRect(); tip.style.left = `${b.left + window.scrollX}px`; tip.style.top = `${b.bottom + window.scrollY + 6}px`; tip.hidden = false;
     tbl.querySelectorAll('tr.hl').forEach(x => x.classList.remove('hl')); tr.classList.add('hl');
@@ -711,6 +714,7 @@ async function gradebookSem(classId, subjectId) {
   const isCell = el => el && (el.classList.contains('sc2') || el.classList.contains('scf'));
   // คลิกคะแนนที่บันทึกแล้วและไม่ถึงเกณฑ์ (สีแดง) → เปิดช่องคะแนนแก้แบบ SISA
   tbl.addEventListener('mousedown', e => { const i = e.target;
+    if (i.classList?.contains('scf') && i.parentNode.classList.contains('hx') && !i.disabled) { e.preventDefault(); openFix(base(i)); showTip(i); return; }
     if (i.classList?.contains('sc2') && !i.disabled && isLow(i.value.trim(), i.dataset.max) && i.value.trim() === i.dataset.o && !i.parentNode.classList.contains('fx')) {
       e.preventDefault(); openFix(i); showTip(fx(i)); } });
   tbl.addEventListener('focusin', e => { if (isCell(e.target)) { e.target.select(); showTip(e.target); } });
@@ -723,17 +727,17 @@ async function gradebookSem(classId, subjectId) {
     const i = e.target;
     if (i.dataset.fa !== undefined && e.key === 'Enter') { e.preventDefault(); fillCol(i.dataset.t, i.dataset.k, i.value.trim()); return; }
     if (!isCell(i)) return;
-    const cur = base(i), go = n => { if (!n) return; n.parentNode.classList.contains('fx') ? fx(n).focus() : n.focus(); };
+    const cur = base(i), wc = n => n.parentNode.classList, go = n => { if (!n) return; wc(n).contains('fx') || wc(n).contains('hx') ? fx(n).focus() : n.focus(); };
     if (e.key === 'Tab') {   // Tab = ลงไปคนถัดไปในหัวข้อเดียวกัน, สุดคอลัมน์แล้วไปหัวข้อถัดไป (Shift+Tab ย้อนกลับ)
       if (i === cur && cur.parentNode.classList.contains('fx') && !e.shiftKey) { e.preventDefault(); fx(cur).focus(); return; }   // ในช่องที่เปิดแก้: ช่องเดิม → ช่องแก้
-      if (i !== cur && e.shiftKey) { e.preventDefault(); cur.focus(); return; }
+      if (i !== cur && e.shiftKey && wc(cur).contains('fx')) { e.preventDefault(); cur.focus(); return; }
       const all = [...tbl.querySelectorAll('.sc2:not(:disabled)')];
       const order = [...new Set(all.map(x => x.dataset.t + '|' + x.dataset.k))].flatMap(ck => all.filter(x => x.dataset.t + '|' + x.dataset.k === ck));
       const n = order[order.indexOf(cur) + (e.shiftKey ? -1 : 1)];
       if (n) { e.preventDefault(); go(n); }
       return;
     }
-    if (e.key === 'Escape' && i !== cur) { fx(cur).value = fx(cur).dataset.o; markErr(cur); refresh(); cur.focus(); return; }
+    if (e.key === 'Escape' && i !== cur) { fx(cur).value = fx(cur).dataset.o; markErr(cur); refresh(); wc(cur).contains('fx') ? cur.focus() : i.select(); return; }
     const dir = (e.key === 'Enter' || e.key === 'ArrowDown') ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (dir) {
       e.preventDefault(); let tr = cur.closest('tr');
@@ -759,7 +763,7 @@ async function gradebookSem(classId, subjectId) {
       const m = modal(`<h2>${t('clear_col_q')}</h2><p class="muted">${esc(p.term)} · ${esc(c.name)} · ${esc(classId)} — ${t('clear_col_msg')}</p>
         <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px"><button class="btn" data-a="no">${t('stay')}</button><button class="btn pri" data-a="yes">${t('clear')}</button></div>`);
       m.onclick = ev => { const a = ev.target.dataset.a; if (!a) return; m.hidden = true;
-        if (a === 'yes') { rowsEl.forEach(tr => { const i = inp(tr, p.term, c.key); i.value = ''; fx(i).value = ''; i.dataset.ho = ''; i.parentNode.classList.remove('fx'); markErr(i); const nb = noteBtn(tr, p.term, c.key); nb.dataset.n = ''; nb.classList.remove('has'); }); refresh(); } };
+        if (a === 'yes') { rowsEl.forEach(tr => { const i = inp(tr, p.term, c.key); i.value = ''; fx(i).value = ''; i.dataset.ho = ''; i.parentNode.classList.remove('fx', 'hx'); markErr(i); const nb = noteBtn(tr, p.term, c.key); nb.dataset.n = ''; nb.classList.remove('has'); }); refresh(); } };
       return;
     }
     const nb = e.target.closest('[data-note]');
